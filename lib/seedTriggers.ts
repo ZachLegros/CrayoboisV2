@@ -14,7 +14,6 @@ async function createUserTriggers() {
     create or replace function public.handle_new_user()
     returns trigger as $$
     begin
-      update auth.users set raw_user_meta_data = '{"role":"user"}' where id = new.id;
       insert into public.profile (id, email)
       values (new.id, new.email);
       return new;
@@ -44,14 +43,6 @@ async function deleteUserTriggers() {
     create or replace trigger on_profile_user_deleted
       after delete on public.profile
       for each row execute procedure public.handle_user_delete()
-  `;
-}
-
-async function getUserRoleFunction() {
-  await sql`
-    create or replace function auth.user_role() returns text as $$
-      select nullif(current_setting('request.jwt.claim.raw_user_meta_data.role', true), '')::text;
-    $$ language sql stable;
   `;
 }
 
@@ -192,7 +183,6 @@ async function preventDeleteCompletedCheckoutSessions() {
 async function main() {
   await createUserTriggers();
   await deleteUserTriggers();
-  await getUserRoleFunction();
   await productAvailabilityTriggers();
   await productQuantityTriggers();
   await productDeleteTriggers();

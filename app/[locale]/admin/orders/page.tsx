@@ -1,9 +1,12 @@
 export const dynamic = "force-dynamic";
 
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import OrdersTable from "./orders-table";
 
 export default async function AdminOrders() {
+  await requireAdmin();
+
   const orders = await prisma.clientOrder.findMany();
 
   return (

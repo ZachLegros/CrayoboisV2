@@ -1,20 +1,11 @@
 "use server";
 
+import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
 import type { ClientOrder, OrderStatus } from "@prisma/client";
-import { cookies } from "next/headers";
 
 export async function getOrders(): Promise<ClientOrder[]> {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const isAdmin = session?.user.user_metadata.role === "admin";
-
-  if (isAdmin) {
+  if (await isAdmin()) {
     return await prisma.clientOrder.findMany();
   }
   return [];
@@ -24,14 +15,7 @@ export async function updateOrderStatusInDb(
   orderId: string,
   orderStatus: OrderStatus,
 ) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const isAdmin = session?.user.user_metadata.role === "admin";
-  if (isAdmin) {
+  if (await isAdmin()) {
     await prisma.clientOrder.update({
       where: { id: orderId },
       data: { status: orderStatus },

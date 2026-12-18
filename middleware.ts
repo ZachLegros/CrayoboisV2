@@ -1,3 +1,4 @@
+import { hasAdminRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/middleware";
 import createIntlMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
@@ -34,8 +35,9 @@ export async function middleware(request: NextRequest) {
   // Check admin routes (with locale prefix)
   if (pathWithoutLocale.startsWith("/admin")) {
     try {
-      const role = data.session?.user.user_metadata.role;
-      if (role !== "admin") {
+      // getUser() validates the session with Supabase
+      const { data: userData } = await supabase.auth.getUser();
+      if (!hasAdminRole(userData.user)) {
         return NextResponse.redirect(new URL(`/${locale}`, request.url));
       }
     } catch {

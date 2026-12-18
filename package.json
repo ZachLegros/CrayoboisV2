@@ -1,5 +1,8 @@
 {
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "bun clean && next dev --turbo",
     "build": "bun generate && next build",
@@ -8,7 +11,7 @@
     "clean": "rimraf .next/",
     "lint": "biome check --no-errors-on-unmatched --files-ignore-unknown=true --apply .",
     "migrate": "dotenv -e .env.development.local -- prisma migrate dev && bun seed-triggers",
-    "seed": "bun --env-file=.env.development.local data/seed.ts",
+    "seed": "bun --env-file=.env.development.local data/seed.ts --dev",
     "seed-triggers": "bun --env-file=.env.development.local lib/seedTriggers.ts",
     "migrate:prod": "dotenv -e .env.production.local -- prisma migrate deploy && bun seed-triggers:prod",
     "seed:prod": "bun --env-file=.env.production.local data/seed.ts",

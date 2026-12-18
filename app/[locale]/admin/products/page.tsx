@@ -1,12 +1,15 @@
 export const dynamic = "force-dynamic";
 
 import { Button } from "@/components/ui/button";
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { FaPlus } from "react-icons/fa";
 import CreateProduct from "./create-product";
 import ProductsTable from "./products-table";
 
 export default async function AdminProducts() {
+  await requireAdmin();
+
   const products = await prisma.product.findMany();
 
   return (

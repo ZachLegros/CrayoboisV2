@@ -3,8 +3,8 @@
 import { ComboBoxResponsive } from "@/components/ComboBoxResponsive";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
+import { useRouter } from "@/i18n/navigation";
 import type { ClientOrder, OrderStatus } from "@prisma/client";
-import { useRouter } from "next/navigation";
 import { FaChevronLeft } from "react-icons/fa";
 import useAdminStore from "../../store";
 import { updateOrderStatusInDb } from "../actions";

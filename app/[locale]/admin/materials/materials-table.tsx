@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
+import { useRouter } from "@/i18n/navigation";
 import { cad } from "@/lib/currencyFormatter";
 import { cn } from "@/lib/utils";
 import type { Material } from "@prisma/client";
@@ -23,7 +24,6 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import useAdminStore from "../store";
 
