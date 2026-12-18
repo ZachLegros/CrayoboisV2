@@ -4,6 +4,7 @@ import FloatingBar from "@/components/FloatingBar";
 import OrderBreakdown from "@/components/OrderBreakdown";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { FaChevronLeft } from "react-icons/fa";
 import { getUserOrders } from "../actions";
@@ -13,6 +14,7 @@ import useUserOrdersStore from "../store";
 export default function UserOrderPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const router = useRouter();
+  const t = useTranslations("orders");
   const { orders, setOrders } = useUserOrdersStore();
   const order = orders?.[id] ?? null;
 
@@ -33,7 +35,7 @@ export default function UserOrderPage({ params }: { params: { id: string } }) {
       <div className="hidden sm:flex justify-between">
         <Button className="w-max" onClick={() => router.push("/orders")}>
           <FaChevronLeft className="mr-1" />
-          Mes commandes
+          {t("title")}
         </Button>
       </div>
       <OrderBreakdown order={order} />
@@ -43,7 +45,7 @@ export default function UserOrderPage({ params }: { params: { id: string } }) {
           onClick={() => router.push("/orders")}
         >
           <FaChevronLeft className="mr-1" />
-          Mes commandes
+          {t("title")}
         </Button>
       </FloatingBar>
     </div>

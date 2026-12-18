@@ -17,7 +17,7 @@ import { gtSm } from "@/lib/mediaQueries";
 import type { CustomProduct, WithComponents } from "@/lib/productUtils";
 import { dayjs } from "@/lib/utils";
 import type { OrderStatus, Product } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { getUserOrders } from "./actions";
 import useUserOrdersStore from "./store";
@@ -27,6 +27,7 @@ export default function OrdersPage() {
   const router = useRouter();
   const isDesktop = useMediaQuery(gtSm);
   const t = useTranslations("orders");
+  const locale = useLocale();
   const tStatus = useTranslations("orderStatus");
   const tCart = useTranslations("cart");
 
@@ -66,7 +67,11 @@ export default function OrdersPage() {
               #{order.order_no}
             </Button>
           </TableCell>
-          <TableCell>{dayjs(order.created_at).format("D MMM YYYY")}</TableCell>
+          <TableCell>
+            {dayjs(order.created_at)
+              .locale(locale === "fr" ? "fr-ca" : "en")
+              .format("D MMM YYYY")}
+          </TableCell>
           {isDesktop && (
             <TableCell>
               <ul>

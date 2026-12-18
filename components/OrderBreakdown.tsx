@@ -1,8 +1,9 @@
 import { ItemImages } from "@/app/[locale]/cart/cart-item";
 import { cad } from "@/lib/currencyFormatter";
 import type { DbProduct } from "@/lib/productUtils";
-import { dayjs, getNetAmount, getTps, getTvq, orderStatus } from "@/lib/utils";
+import { dayjs, getNetAmount, getTps, getTvq } from "@/lib/utils";
 import type { ClientOrder } from "@prisma/client";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -15,6 +16,10 @@ import {
 
 export default function OrderBreakdown(props: { order: ClientOrder }) {
   const { order } = props;
+  const t = useTranslations("orders");
+  const tStatus = useTranslations("orderStatus");
+  const tCart = useTranslations("cart");
+  const locale = useLocale();
 
   let products: DbProduct[] = [];
 
@@ -27,46 +32,52 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
-          <h2 className="text-xl font-semibold mb-1">Informations génerales</h2>
+          <h2 className="text-xl font-semibold mb-1">{t("generalInfo")}</h2>
           <ul className="flex flex-col gap-0.5">
             <li>
-              <b>Nom:</b> {order.payer_name}
+              <b>{t("name")}:</b> {order.payer_name}
             </li>
             <li>
-              <b>Email:</b> {order.payer_email}
+              <b>{t("email")}:</b> {order.payer_email}
             </li>
             <li>
-              <b>Date:</b> {dayjs(order.created_at).format("D MMMM YYYY")}
+              <b>{t("date")}:</b>{" "}
+              {dayjs(order.created_at)
+                .locale(locale === "fr" ? "fr-ca" : "en")
+                .format("D MMMM YYYY")}
             </li>
           </ul>
         </div>
         <div>
-          <h2 className="text-xl font-semibold mb-1">Addresse de livraison</h2>
+          <h2 className="text-xl font-semibold mb-1">{t("shippingAddress")}</h2>
           <ul className="flex flex-col gap-0.5">
             <li>
-              <b>Addresse:</b> {order.address_street}
+              <b>{t("address")}:</b> {order.address_street}
             </li>
             <li>
-              <b>Ville:</b> {order.address_city}, {order.address_state},{" "}
+              <b>{t("city")}:</b> {order.address_city}, {order.address_state},{" "}
               {order.address_country}
             </li>
             <li>
-              <b>Code postal:</b> {order.address_zip}
+              <b>{t("postalCode")}:</b> {order.address_zip}
             </li>
           </ul>
         </div>
       </div>
       <div>
         <h2 className="text-xl font-semibold mb-2">
-          Commande #{order.order_no} - {orderStatus(order.status)}
+          {t("orderTitle", {
+            orderNo: order.order_no,
+            status: tStatus(order.status),
+          })}
         </h2>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Image</TableHead>
-              <TableHead className="min-w-[115px]">Nom</TableHead>
-              <TableHead className="text-right">Quantité</TableHead>
-              <TableHead className="text-right">Sous-total</TableHead>
+              <TableHead>{t("image")}</TableHead>
+              <TableHead className="min-w-[115px]">{t("productName")}</TableHead>
+              <TableHead className="text-right">{tCart("quantity")}</TableHead>
+              <TableHead className="text-right">{tCart("subtotal")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -88,7 +99,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
           <TableFooter>
             <TableRow>
               <TableCell colSpan={3} className="text-right">
-                Sous-total
+                {tCart("subtotal")}
               </TableCell>
               <TableCell className="text-right">
                 {cad(getNetAmount(order))}
@@ -96,7 +107,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="text-right">
-                TPS
+                {tCart("tps")}
               </TableCell>
               <TableCell className="text-right">
                 {cad(getTps(getNetAmount(order)))}
@@ -104,7 +115,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="text-right">
-                TVQ
+                {tCart("tvq")}
               </TableCell>
               <TableCell className="text-right">
                 {cad(getTvq(getNetAmount(order)))}
@@ -112,13 +123,13 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="text-right">
-                Livraison
+                {tCart("shipping")}
               </TableCell>
               <TableCell className="text-right">{cad(order.shipping)}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="text-right">
-                Total
+                {tCart("total")}
               </TableCell>
               <TableCell className="text-right">{cad(order.amount)}</TableCell>
             </TableRow>

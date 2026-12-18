@@ -143,15 +143,7 @@
   },
   "common": {
     "loading": "Loading...",
-    "error": "Error",
-    "save": "Save",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "edit": "Edit",
-    "create": "Create",
-    "search": "Search",
-    "noResults": "No results",
-    "copyright": "© {year} Crayobois"
+    "error": "Error"
   },
   "toast": {
     "cartEmpty": "Your cart is empty.",
