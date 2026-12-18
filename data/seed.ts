@@ -4,6 +4,18 @@ import hardwares from "./hardwares.json";
 import materials from "./materials.json";
 import products from "./products.json";
 
+// This script deletes all existing data, so anything but the dev script must confirm
+if (!process.argv.includes("--dev")) {
+  const host = new URL(process.env.DATABASE_URL as string).host;
+  const answer = prompt(
+    `This DELETES all orders and products in ${host}. Type the host to continue:`,
+  );
+  if (answer !== host) {
+    console.error("Seed aborted, nothing was changed.");
+    process.exit(1);
+  }
+}
+
 const prisma = new PrismaClient();
 
 try {

@@ -1,38 +1,21 @@
 "use server";
 
+import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@prisma/client";
 import snakeCase from "lodash.snakecase";
-import { cookies } from "next/headers";
 import { v4 } from "uuid";
 import { uploadImage } from "../actions";
 
 export async function getProducts(): Promise<Product[]> {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const isAdmin = session?.user.user_metadata.role === "admin";
-
-  if (isAdmin) {
+  if (await isAdmin()) {
     return await prisma.product.findMany();
   }
   return [];
 }
 
 export async function updateProductInDb(product: Product) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const isAdmin = session?.user.user_metadata.role === "admin";
-
-  if (isAdmin) {
+  if (await isAdmin()) {
     await prisma.product.update({
       where: { id: product.id },
       data: { ...product },
@@ -56,14 +39,7 @@ export async function addNewProduct({
   description: string;
 }) {
   try {
-    const cookieStore = cookies();
-    const supabase = createClient(cookieStore);
-
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const isAdmin = session?.user.user_metadata.role === "admin";
-    if (!isAdmin) throw new Error("Not admin");
+    if (!(await isAdmin())) throw new Error("Not admin");
 
     const url = await uploadImage(
       image,

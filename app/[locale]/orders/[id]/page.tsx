@@ -3,7 +3,7 @@
 import FloatingBar from "@/components/FloatingBar";
 import OrderBreakdown from "@/components/OrderBreakdown";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect } from "react";
 import { FaChevronLeft } from "react-icons/fa";
 import { getUserOrders } from "../actions";

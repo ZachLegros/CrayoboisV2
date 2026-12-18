@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
+import { hasAdminRole } from "@/lib/roles";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaUser } from "react-icons/fa";
@@ -53,8 +54,7 @@ export default function AuthButton() {
   }, [user, getCurrentUser]);
 
   useEffect(() => {
-    if (user && user.user_metadata.role === "admin")
-      setItems([...adminItems, ...defaultItems]);
+    if (hasAdminRole(user)) setItems([...adminItems, ...defaultItems]);
     else setItems(defaultItems);
   }, [user, t]);
 
