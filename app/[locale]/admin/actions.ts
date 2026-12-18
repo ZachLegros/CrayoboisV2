@@ -1,8 +1,8 @@
 "use server";
 
+import sharp from "sharp";
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import sharp from "sharp";
 
 // Save a square JPEG in the database and return its URL
 export async function uploadImage(base64Image: string, size: number) {

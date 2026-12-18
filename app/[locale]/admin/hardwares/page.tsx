@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
+import { FaPlus } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { FaPlus } from "react-icons/fa";
 import CreateHardware from "./create-hardware";
 import HardwaresTable from "./hardwares-table";
 

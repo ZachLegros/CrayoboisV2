@@ -1,7 +1,7 @@
 "use client";
 
-import Stat from "@/components/Stat";
 import type { ApexOptions } from "apexcharts";
+import Stat from "@/components/Stat";
 import Chart from "./chart";
 import { chartPrimary } from "./common";
 
@@ -35,7 +35,7 @@ export default function Metric(props: {
     },
   };
 
-  const series: ApexAxisChartSeries = [
+  const series: ApexOptions["series"] = [
     {
       name,
       data,

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import ImageInput from "@/components/ImageInput";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,8 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
 import useAdminStore from "../store";
 import { addNewHardware, getHardwares } from "./actions";
 
@@ -144,7 +144,7 @@ export default function CreateProduct(props: { children: React.ReactNode }) {
                     required: true,
                     validate: (value) => value >= 0,
                     onChange: (e) => {
-                      setValue("quantity", parseInt(e.target.value));
+                      setValue("quantity", parseInt(e.target.value, 10));
                     },
                   }}
                   render={({ field }) => (

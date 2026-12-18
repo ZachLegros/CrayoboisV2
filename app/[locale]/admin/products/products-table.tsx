@@ -1,36 +1,18 @@
 "use client";
 
+import type { Product } from "@prisma/client";
+import { createColumnHelper } from "@tanstack/react-table";
+import { useEffect, useMemo } from "react";
 import ImageWithLoading from "@/components/ImageWithLoading";
-import SortToggle from "@/components/SortToggle";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useToast } from "@/components/ui/use-toast";
-import { useRouter } from "@/i18n/navigation";
+import { TableCell } from "@/components/ui/table";
 import { cad } from "@/lib/currencyFormatter";
 import { cn } from "@/lib/utils";
-import type { Product } from "@prisma/client";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { useEffect, useMemo } from "react";
+import AdminTable, { type features } from "../admin-table";
 import useAdminStore from "../store";
 
 export default function ProductsTable(props: { products: Product[] }) {
   const { products: productsFromDb } = props;
-  const { products, setProducts, updateProduct } = useAdminStore();
-  const { toast } = useToast();
-  const router = useRouter();
+  const { products, setProducts } = useAdminStore();
 
   useEffect(() => {
     if (Object.keys(products).length === 0) setProducts(productsFromDb);
@@ -38,14 +20,11 @@ export default function ProductsTable(props: { products: Product[] }) {
 
   const tableDefinition = useMemo(() => {
     if (Object.keys(products).length === 0) return { columns: [], data: [] };
-    const columnHelper =
-      createColumnHelper<
-        Pick<Product, "id" | "name" | "price" | "quantity" | "image">
-      >();
-    const columns = [
-      columnHelper.accessor("id", {
-        enableHiding: true,
-      }),
+    const columnHelper = createColumnHelper<
+      typeof features,
+      Pick<Product, "id" | "name" | "price" | "quantity" | "image">
+    >();
+    const columns = columnHelper.columns([
       columnHelper.accessor("image", {
         header: () => "Image",
         cell: (props) => (
@@ -53,8 +32,8 @@ export default function ProductsTable(props: { products: Product[] }) {
             <ImageWithLoading
               width={100}
               height={100}
-              src={props.cell.getContext().row.getValue("image")}
-              alt={props.cell.getContext().row.getValue("name")}
+              src={props.row.original.image}
+              alt={props.row.original.name}
               className="rounded-md w-[75px] sm:w-[100px]"
             />
           </TableCell>
@@ -99,7 +78,7 @@ export default function ProductsTable(props: { products: Product[] }) {
           columnStyle: "text-right",
         },
       }),
-    ];
+    ]);
 
     const productsArray = Object.keys(products).map((productId) => ({
       image: products[productId].image,
@@ -112,60 +91,12 @@ export default function ProductsTable(props: { products: Product[] }) {
     return { columns, data: productsArray };
   }, [products]);
 
-  const table = useReactTable({
-    columns: tableDefinition.columns,
-    data: tableDefinition.data,
-    initialState: {
-      sorting: [{ id: "name", desc: false }],
-      columnVisibility: { id: false },
-    },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
-
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={cn(
-                  header.column.columnDef.meta?.columnStyle,
-                  header.column.columnDef.enableSorting ? "cursor-pointer" : null,
-                )}
-                onClick={(e) =>
-                  header.column.columnDef.enableSorting &&
-                  header.column.getToggleSortingHandler()?.(e)
-                }
-              >
-                {flexRender(header.column.columnDef.header, header.getContext())}
-                {header.column.columnDef.enableSorting && (
-                  <SortToggle sort={header.column.getIsSorted()} className="ml-1" />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => {
-          return (
-            <TableRow
-              className="h-12 cursor-pointer"
-              key={row.id}
-              onClick={() => router.push(`/admin/products/${row.getValue("id")}`)}
-            >
-              {row
-                .getVisibleCells()
-                .map((cell) =>
-                  flexRender(cell.column.columnDef.cell, cell.getContext()),
-                )}
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <AdminTable
+      columns={tableDefinition.columns}
+      data={tableDefinition.data}
+      href="/admin/products"
+      initialSort={{ id: "name", desc: false }}
+    />
   );
 }

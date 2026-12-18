@@ -1,5 +1,10 @@
 "use client";
 
+import Autoplay from "embla-carousel-autoplay";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { FaChevronRight } from "react-icons/fa";
 import ImageWithLoading from "@/components/ImageWithLoading";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
@@ -7,11 +12,6 @@ import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carouse
 import { useRouter } from "@/i18n/navigation";
 import { useMediaQuery } from "@/lib/hooks";
 import { gtSm } from "@/lib/mediaQueries";
-import Autoplay from "embla-carousel-autoplay";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import { FaChevronRight } from "react-icons/fa";
 import { getProductImages } from "./actions";
 
 export default function Index() {

@@ -1,7 +1,7 @@
-import Filter from "@/components/Filter";
-import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
+import Filter from "@/components/Filter";
+import { cn } from "@/lib/utils";
 import { type PriceFilterValue, useCustomOrderStore } from "./store";
 
 export default function MaterialFilters(props: { className?: string }) {

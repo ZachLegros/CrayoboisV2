@@ -1,5 +1,5 @@
-import { requireAdmin } from "@/lib/auth";
 import type { ReactNode } from "react";
+import { requireAdmin } from "@/lib/auth";
 import SidePanel from "./side-panel";
 
 export default async function Layout(props: { children: ReactNode }) {

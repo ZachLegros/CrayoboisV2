@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { FaFilter } from "react-icons/fa";
+import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "./ui/button";
 
 export default function FloatingFilterTrigger(props: ButtonProps) {

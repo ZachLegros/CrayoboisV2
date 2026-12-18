@@ -24,7 +24,7 @@ const CardInteractive = React.forwardRef<
     ref={ref}
     className={cn(
       `rounded-xl border bg-card text-card-foreground shadow cursor-pointer
-        hover:shadow-lg hover:-translate-y-[2px] transition-[shadow,transform,background]
+        hover:shadow-lg hover:translate-y-[-2px] transition-[shadow,transform,background]
         dark:hover:bg-slate-700 active:scale-[0.98] active:shadow-none hover:active:translate-y-0
         `,
       className,
@@ -92,10 +92,10 @@ CardFooter.displayName = "CardFooter";
 
 export {
   Card,
-  CardInteractive,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardDescription,
   CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardInteractive,
+  CardTitle,
 };

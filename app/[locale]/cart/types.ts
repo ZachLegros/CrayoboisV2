@@ -1,6 +1,6 @@
+import type { Shipping } from "@prisma/client";
 import type { PriceBreakdown } from "@/lib/pricing";
 import type { DbProduct } from "@/lib/productUtils";
-import type { Shipping } from "@prisma/client";
 
 export type CartProduct = { id: string };
 export type CartCustomProduct = CartProduct & {

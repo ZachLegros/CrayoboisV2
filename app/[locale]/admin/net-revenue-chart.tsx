@@ -1,17 +1,16 @@
 "use client";
 
-import Stat from "@/components/Stat";
-import { Card } from "@/components/ui/card";
-import { cad, cadPrecision } from "@/lib/currencyFormatter";
-import { useMediaQuery } from "@/lib/hooks";
-import { gtMd } from "@/lib/mediaQueries";
-import { dayjs, getNetAmount, getTps } from "@/lib/utils";
-import { getTvq } from "@/lib/utils";
 import type { ClientOrder } from "@prisma/client";
 import type { ApexOptions } from "apexcharts";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo } from "react";
+import Stat from "@/components/Stat";
+import { Card } from "@/components/ui/card";
+import { cad, cadPrecision } from "@/lib/currencyFormatter";
+import { useMediaQuery } from "@/lib/hooks";
+import { gtMd } from "@/lib/mediaQueries";
+import { dayjs, getNetAmount, getTps, getTvq } from "@/lib/utils";
 import Chart from "./chart";
 import { chartBgDark, chartBgLight, chartPrimary, chartSecondary } from "./common";
 import useAdminStore from "./store";
@@ -49,12 +48,13 @@ export default function NetRevenueChart(props: { orders: ClientOrder[] }) {
   }, [orders]);
 
   const options: ApexOptions = useMemo(() => {
+    const theme = resolvedTheme === "dark" ? "dark" : "light";
     return {
       chart: {
-        background: resolvedTheme === "dark" ? chartBgDark : chartBgLight,
+        background: theme === "dark" ? chartBgDark : chartBgLight,
       },
       theme: {
-        mode: resolvedTheme as "light" | "dark",
+        mode: theme,
       },
       dataLabels: {
         enabled: false,
@@ -95,12 +95,12 @@ export default function NetRevenueChart(props: { orders: ClientOrder[] }) {
         },
       },
       tooltip: {
-        theme: resolvedTheme,
+        theme,
       },
     };
   }, [resolvedTheme, showChartLabels]);
 
-  const series: ApexAxisChartSeries = useMemo(() => {
+  const series: ApexOptions["series"] = useMemo(() => {
     return [
       {
         name: t("netRevenue"),

@@ -1,5 +1,9 @@
 "use client";
 
+import type { Hardware, Material } from "@prisma/client";
+import { useTranslations } from "next-intl";
+import { useEffect, useLayoutEffect } from "react";
+import { FaChevronLeft } from "react-icons/fa";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import FloatingBar from "@/components/FloatingBar";
 import FloatingFilterTrigger from "@/components/FloatingFilterTrigger";
@@ -8,10 +12,6 @@ import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/lib/hooks";
 import { gtMd } from "@/lib/mediaQueries";
 import { customProductFactory } from "@/lib/productUtils";
-import type { Hardware, Material } from "@prisma/client";
-import { useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect } from "react";
-import { FaChevronLeft } from "react-icons/fa";
 import { useCartStore } from "../cart/store";
 import AddedToCart from "./added-to-cart";
 import HardwareFilters from "./hardware-filters";

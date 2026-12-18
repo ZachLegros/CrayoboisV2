@@ -1,14 +1,14 @@
-import type { CartItemType, CartItems } from "@/app/[locale]/cart/types";
-import { isCartCustomProduct } from "@/app/[locale]/cart/utils";
 import { type ClientOrder, Prisma, type Product } from "@prisma/client";
-import { type PriceBreakdown, getBreakdown, isShippingFree } from "./pricing";
+import type { CartItems, CartItemType } from "@/app/[locale]/cart/types";
+import { isCartCustomProduct } from "@/app/[locale]/cart/utils";
+import { getBreakdown, isShippingFree, type PriceBreakdown } from "./pricing";
 import prisma from "./prisma";
 import {
   type CustomProduct,
-  type WithComponents,
   customProductFactory,
   getProductMaxQuantity,
   isCustomProductWithComponents,
+  type WithComponents,
 } from "./productUtils";
 
 export type ResolvedItem = CartItemType<Product | CustomProduct<WithComponents>>;

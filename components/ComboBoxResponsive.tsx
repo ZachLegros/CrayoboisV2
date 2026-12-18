@@ -1,5 +1,8 @@
 "use client";
 
+import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
+import { useMediaQuery } from "@uidotdev/usehooks";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -11,9 +14,6 @@ import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { gtSm } from "@/lib/mediaQueries";
 import { cn } from "@/lib/utils";
-import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
-import { useMediaQuery } from "@uidotdev/usehooks";
-import { useMemo, useState } from "react";
 
 export function ComboBoxResponsive(props: {
   items: { [key: string]: string };

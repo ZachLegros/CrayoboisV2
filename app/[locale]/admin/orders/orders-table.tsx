@@ -1,48 +1,29 @@
 "use client";
 
-import SortToggle from "@/components/SortToggle";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useRouter } from "@/i18n/navigation";
-import { cad } from "@/lib/currencyFormatter";
-import { cn, dayjs, orderStatus } from "@/lib/utils";
 import type { ClientOrder, OrderStatus } from "@prisma/client";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import { TableCell } from "@/components/ui/table";
+import { cad } from "@/lib/currencyFormatter";
+import { dayjs, orderStatus } from "@/lib/utils";
+import AdminTable, { type features } from "../admin-table";
 import useAdminStore from "../store";
 
 export default function OrdersTable(props: { orders: ClientOrder[] }) {
   const { orders: ordersFromDb } = props;
-  const router = useRouter();
   const { orders, setOrders } = useAdminStore();
 
   const tableDefinition = useMemo(() => {
     if (Object.keys(orders).length === 0) return { columns: [], data: [] };
-    const columnHelper =
-      createColumnHelper<
-        Pick<
-          ClientOrder,
-          "order_no" | "created_at" | "payer_name" | "amount" | "status" | "id"
-        >
-      >();
-    const columns = [
-      columnHelper.accessor("id", {
-        enableHiding: true,
-      }),
+    const columnHelper = createColumnHelper<
+      typeof features,
+      Pick<
+        ClientOrder,
+        "order_no" | "created_at" | "payer_name" | "amount" | "status" | "id"
+      >
+    >();
+    const columns = columnHelper.columns([
       columnHelper.accessor("order_no", {
         header: () => "#",
         cell: (props) => (
@@ -84,7 +65,7 @@ export default function OrdersTable(props: { orders: ClientOrder[] }) {
           columnStyle: "text-right",
         },
       }),
-    ];
+    ]);
 
     const ordersArray = Object.keys(orders).map((orderId) => ({
       order_no: orders[orderId].order_no,
@@ -98,18 +79,6 @@ export default function OrdersTable(props: { orders: ClientOrder[] }) {
     return { columns, data: ordersArray };
   }, [orders]);
 
-  const table = useReactTable({
-    columns: tableDefinition.columns,
-    data: tableDefinition.data,
-    initialState: {
-      sorting: [{ id: "order_no", desc: true }],
-      columnVisibility: { id: false },
-    },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
-
   useEffect(() => {
     if (Object.keys(orders).length === 0) setOrders(ordersFromDb);
   }, [ordersFromDb]);
@@ -118,47 +87,11 @@ export default function OrdersTable(props: { orders: ClientOrder[] }) {
     return <Spinner className="text-primary size-10" />;
 
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={cn(
-                  header.column.columnDef.meta?.columnStyle,
-                  header.column.columnDef.enableSorting ? "cursor-pointer" : null,
-                )}
-                onClick={(e) =>
-                  header.column.columnDef.enableSorting &&
-                  header.column.getToggleSortingHandler()?.(e)
-                }
-              >
-                {flexRender(header.column.columnDef.header, header.getContext())}
-                {header.column.columnDef.enableSorting && (
-                  <SortToggle sort={header.column.getIsSorted()} className="ml-1" />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => {
-          return (
-            <TableRow
-              className="h-12 cursor-pointer"
-              key={row.id}
-              onClick={() => router.push(`/admin/orders/${row.getValue("id")}`)}
-            >
-              {row
-                .getVisibleCells()
-                .map((cell) =>
-                  flexRender(cell.column.columnDef.cell, cell.getContext()),
-                )}
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <AdminTable
+      columns={tableDefinition.columns}
+      data={tableDefinition.data}
+      href="/admin/orders"
+      initialSort={{ id: "order_no", desc: true }}
+    />
   );
 }

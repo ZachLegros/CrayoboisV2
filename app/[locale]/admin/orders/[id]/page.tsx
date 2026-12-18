@@ -1,13 +1,13 @@
 "use client";
 
+import { use, useEffect } from "react";
 import OrderBreakdown from "@/components/OrderBreakdown";
-import { useEffect } from "react";
 import useAdminStore from "../../store";
 import { getOrders } from "../actions";
 import OrderHeader from "./order-header";
 
-export default async function Order({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function Order({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const { orders, setOrders } = useAdminStore();
   const order = orders[id] ?? null;
 

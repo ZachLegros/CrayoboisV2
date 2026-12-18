@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { Suspense, useState } from "react";
+import { FaBars } from "react-icons/fa";
 import { useCartStore } from "@/app/[locale]/cart/store";
 import useUserStore from "@/app/user-store";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
-import { Suspense, useState } from "react";
-import { FaBars } from "react-icons/fa";
 import AuthButton from "./AuthButton";
 import CartButton from "./CartButton";
 import { LanguageToggle } from "./LanguageToggle";
@@ -36,9 +36,9 @@ export default function NavBar() {
   ];
 
   return (
-    <header className="flex items-center sticky top-0 w-full h-16 z-50 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90">
-      <div className="flex justify-between items-center self-center w-full max-w-screen-xl mx-auto px-3 md:px-4 lg:px-6">
-        <div className="flex space-x-4 items-center flex-grow justify-between lg:justify-start">
+    <header className="flex items-center sticky top-0 w-full h-16 z-50 border-b border-border/40 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/90">
+      <div className="flex justify-between items-center self-center w-full max-w-(--breakpoint-xl) mx-auto px-3 md:px-4 lg:px-6">
+        <div className="flex space-x-4 items-center grow justify-between lg:justify-start">
           <Logo className="flex mr-4" />
           <NavLinks items={items} className="hidden lg:flex space-x-4" />
         </div>

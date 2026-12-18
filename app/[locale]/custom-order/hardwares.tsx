@@ -1,10 +1,10 @@
 "use client";
 
+import type { Hardware } from "@prisma/client";
+import { useMemo } from "react";
 import ItemsGrid from "@/components/ItemsGrid";
 import ProductComponentCard from "@/components/ProductComponentCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Hardware } from "@prisma/client";
-import { useMemo } from "react";
 import { useCustomOrderStore } from "./store";
 
 export default function Hardwares(props: {

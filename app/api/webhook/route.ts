@@ -1,5 +1,5 @@
-import { completeCheckout, releaseCheckout } from "@/lib/checkout";
 import Stripe from "stripe";
+import { completeCheckout, releaseCheckout } from "@/lib/checkout";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;

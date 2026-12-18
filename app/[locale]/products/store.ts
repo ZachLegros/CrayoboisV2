@@ -1,9 +1,9 @@
 import type { Product } from "@prisma/client";
 import { create } from "zustand";
 import {
+  createFilter,
   type Filter,
   type PriceFilterValue,
-  createFilter,
 } from "../custom-order/store";
 
 const getInitialPriceFilter = (): PriceFilterValue => "desc";

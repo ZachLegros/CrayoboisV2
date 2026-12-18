@@ -1,8 +1,8 @@
 "use server";
 
+import type { Material } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import type { Material } from "@prisma/client";
 import { uploadImage } from "../actions";
 
 export async function getMaterials(): Promise<Material[]> {

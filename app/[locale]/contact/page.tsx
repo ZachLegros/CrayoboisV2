@@ -1,6 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import CopyToClipboard from "@/components/CopyToClipboard";
 import { Card } from "@/components/ui/card";
-import { getTranslations } from "next-intl/server";
 
 export default async function ContactPage() {
   const t = await getTranslations("contact");

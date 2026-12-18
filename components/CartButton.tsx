@@ -1,9 +1,9 @@
 "use client";
 
-import { useCartStore } from "@/app/[locale]/cart/store";
-import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { FaShoppingCart } from "react-icons/fa";
+import { useCartStore } from "@/app/[locale]/cart/store";
+import { useRouter } from "@/i18n/navigation";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 

@@ -1,40 +1,21 @@
 "use client";
 
+import type { Material } from "@prisma/client";
+import { createColumnHelper } from "@tanstack/react-table";
+import { useEffect, useMemo } from "react";
 import ImageWithLoading from "@/components/ImageWithLoading";
-import SortToggle from "@/components/SortToggle";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
-import { useRouter } from "@/i18n/navigation";
 import { cad } from "@/lib/currencyFormatter";
 import { cn } from "@/lib/utils";
-import type { Material } from "@prisma/client";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { useEffect, useMemo } from "react";
+import AdminTable, { type features } from "../admin-table";
 import useAdminStore from "../store";
 
-export default function MaterialsTable(props: {
-  materials: Material[];
-  className?: string;
-}) {
-  const { materials: materialsFromDb, className } = props;
+export default function MaterialsTable(props: { materials: Material[] }) {
+  const { materials: materialsFromDb } = props;
   const { materials, setMaterials, updateMaterial } = useAdminStore();
   const { toast } = useToast();
-  const router = useRouter();
 
   useEffect(() => {
     if (Object.keys(materials).length === 0) setMaterials(materialsFromDb);
@@ -42,14 +23,11 @@ export default function MaterialsTable(props: {
 
   const tableDefinition = useMemo(() => {
     if (Object.keys(materials).length === 0) return { columns: [], data: [] };
-    const columnHelper =
-      createColumnHelper<
-        Pick<Material, "id" | "name" | "price" | "quantity" | "enabled" | "image">
-      >();
-    const columns = [
-      columnHelper.accessor("id", {
-        enableHiding: true,
-      }),
+    const columnHelper = createColumnHelper<
+      typeof features,
+      Pick<Material, "id" | "name" | "price" | "quantity" | "enabled" | "image">
+    >();
+    const columns = columnHelper.columns([
       columnHelper.accessor("image", {
         header: () => "Image",
         cell: (props) => (
@@ -57,8 +35,8 @@ export default function MaterialsTable(props: {
             <ImageWithLoading
               width={100}
               height={100}
-              src={props.cell.getContext().row.getValue("image")}
-              alt={props.cell.getContext().row.getValue("name")}
+              src={props.row.original.image}
+              alt={props.row.original.name}
               className="rounded-md w-[75px] sm:w-[100px]"
             />
           </TableCell>
@@ -105,7 +83,7 @@ export default function MaterialsTable(props: {
             <Switch
               checked={props.getValue()}
               onCheckedChange={(checked) => {
-                updateMaterial(props.row.getValue("id"), "enabled", checked).then(
+                updateMaterial(props.row.original.id, "enabled", checked).then(
                   (success) => {
                     if (!success) {
                       toast({
@@ -126,7 +104,7 @@ export default function MaterialsTable(props: {
           columnStyle: "text-right",
         },
       }),
-    ];
+    ]);
 
     const materialsArray = Object.keys(materials).map((materialId) => ({
       image: materials[materialId].image,
@@ -140,60 +118,12 @@ export default function MaterialsTable(props: {
     return { columns, data: materialsArray };
   }, [materials]);
 
-  const table = useReactTable({
-    columns: tableDefinition.columns,
-    data: tableDefinition.data,
-    initialState: {
-      sorting: [{ id: "name", desc: false }],
-      columnVisibility: { id: false },
-    },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
-
   return (
-    <Table className={className}>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={cn(
-                  header.column.columnDef.meta?.columnStyle,
-                  header.column.columnDef.enableSorting ? "cursor-pointer" : null,
-                )}
-                onClick={(e) =>
-                  header.column.columnDef.enableSorting &&
-                  header.column.getToggleSortingHandler()?.(e)
-                }
-              >
-                {flexRender(header.column.columnDef.header, header.getContext())}
-                {header.column.columnDef.enableSorting && (
-                  <SortToggle sort={header.column.getIsSorted()} className="ml-1" />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => {
-          return (
-            <TableRow
-              className="h-12 cursor-pointer"
-              key={row.id}
-              onClick={() => router.push(`/admin/materials/${row.getValue("id")}`)}
-            >
-              {row
-                .getVisibleCells()
-                .map((cell) =>
-                  flexRender(cell.column.columnDef.cell, cell.getContext()),
-                )}
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <AdminTable
+      columns={tableDefinition.columns}
+      data={tableDefinition.data}
+      href="/admin/materials"
+      initialSort={{ id: "name", desc: false }}
+    />
   );
 }

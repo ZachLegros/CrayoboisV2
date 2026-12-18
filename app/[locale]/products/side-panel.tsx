@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import FloatingBar from "@/components/FloatingBar";
 import FloatingFilterTrigger from "@/components/FloatingFilterTrigger";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
 import { ResetButton } from "../custom-order/material-filter-panel";
 import ProductFilters from "./products-filters";
 import { useProductsStore } from "./store";

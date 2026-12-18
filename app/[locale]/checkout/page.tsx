@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import Checkout from "./checkout";
 
-export default function CheckoutPage(props: {
-  searchParams?: { session_id?: string };
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
 }) {
-  const { searchParams } = props;
-  const sessionId = searchParams?.session_id;
+  const { session_id } = await searchParams;
 
   return (
     <Suspense>
-      <Checkout sessionId={sessionId} />
+      <Checkout sessionId={session_id} />
     </Suspense>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
+import type { Material } from "@prisma/client";
+import { useMemo } from "react";
 import ItemsGrid from "@/components/ItemsGrid";
 import ProductComponentCard from "@/components/ProductComponentCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Material } from "@prisma/client";
-import { useMemo } from "react";
 import NoFilterResult from "./no-filter-result";
 import { useCustomOrderStore } from "./store";
 

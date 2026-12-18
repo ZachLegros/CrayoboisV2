@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { authClient } from "@/lib/auth-client";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginCard() {
   const t = useTranslations("login");

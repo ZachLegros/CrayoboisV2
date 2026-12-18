@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Crayobois is a custom ecommerce site (handmade pens, Quebec) built with Next.js 14 App Router, Postgres via Prisma, Better Auth (Google sign-in), Stripe embedded checkout, and shadcn/ui. It must run at no cost: do not add paid services, and avoid features that only work on one host.
+Crayobois is a custom ecommerce site (handmade pens, Quebec) built with Next.js 16 App Router, Postgres via Prisma 7, Better Auth (Google sign-in), Stripe embedded checkout, and shadcn/ui. It must run at no cost: do not add paid services, and avoid features that only work on one host.
 
 ## Commands
 
@@ -13,7 +13,7 @@ Bun is the package manager and script runner. Environment variables are listed i
 - `bun lint`: Biome lint, format and import sorting. It **writes fixes** across the whole repo. Husky runs the same check on staged files at commit.
 - `bun typecheck`
 - `bun run test`: all tests. Single test: `bun test tests/checkout.test.ts -t "restores stock"`. The checkout tests **erase the database** in `DATABASE_URL`, and refuse to run unless its host is `localhost`.
-- `bun migrate`: `prisma migrate dev` against `.env.development.local`
+- `bun migrate`: `prisma migrate dev`, then `prisma generate`, against `.env.development.local`
 - `bun seed`: adds a small sample catalog to an empty dev database
 - `bun studio`: Prisma Studio on the dev database
 
@@ -24,6 +24,8 @@ Bun is the package manager and script runner. Environment variables are listed i
 Commit and push straight to `main`, which deploys to production. Do not use the `staging` branch or open release pull requests: the site has no active users, so the extra step is not worth it.
 
 ## Architecture
+
+Tailwind 4 is configured in `app/globals.css`; there is no `tailwind.config.js`. The Prisma connection used by migrations is in `prisma.config.ts`, the one used by the app in `lib/prisma.ts`.
 
 ### Checkout
 
@@ -50,7 +52,7 @@ Server pages query Prisma directly and pass rows to client components, which loa
 
 ### Auth
 
-`middleware.ts` only checks that a session cookie exists, so it is not a security boundary. Admins are the verified Google accounts in `ADMIN_EMAILS`. Admin server actions must call `isAdmin()` and admin pages that query the database must call `requireAdmin()` (`lib/auth.ts`). Client components read `user.isAdmin` from `useUserStore`, for display only.
+`proxy.ts` (Next.js middleware) only checks that a session cookie exists, so it is not a security boundary. Admins are the verified Google accounts in `ADMIN_EMAILS`. Admin server actions must call `isAdmin()` and admin pages that query the database must call `requireAdmin()` (`lib/auth.ts`). Client components read `user.isAdmin` from `useUserStore`, for display only.
 
 Customers see orders placed while signed in, plus those whose `payer_email` matches their verified email. `payer_email` is always stored in lowercase and compared exactly: Prisma's `insensitive` mode treats `_` as a wildcard.
 

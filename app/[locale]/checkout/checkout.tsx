@@ -1,17 +1,17 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { useToast } from "@/components/ui/use-toast";
-import { Link, useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaExclamationCircle } from "react-icons/fa";
 import { FaCircleCheck } from "react-icons/fa6";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { useToast } from "@/components/ui/use-toast";
+import { Link, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { useCartStore } from "../cart/store";
 
 const stripePromise = loadStripe(

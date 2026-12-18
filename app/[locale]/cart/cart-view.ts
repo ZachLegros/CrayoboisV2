@@ -4,25 +4,30 @@ import { safeLocalStorageGet, safeLocalStorageSet } from "@/lib/utils";
 import { fetchShippingMethods, syncCart as syncCartAction } from "./actions";
 import type {
   CartItemData,
-  CartItemType,
   CartItems,
+  CartItemType,
   CartProductType,
   CartState,
 } from "./types";
 
+export const emptyCart: CartState = {
+  items: [],
+  itemData: {},
+  shipping: null,
+  shippingMethods: [],
+  breakdown: getBreakdown([], 0),
+};
+
 export class Cart {
-  private state: CartState = {
-    items: [],
-    itemData: {},
-    shipping: null,
-    shippingMethods: [],
-    breakdown: getBreakdown([], 0),
-  };
+  private state: CartState = emptyCart;
   onStateChange: (state: CartState) => void;
 
   constructor(onStateChange: (state: CartState) => void) {
-    this.state.items = this.getCartFromLocalStorage();
-    this.state.itemData = this.getCartItemDataFromLocalStorage();
+    this.state = {
+      ...emptyCart,
+      items: this.getCartFromLocalStorage(),
+      itemData: this.getCartItemDataFromLocalStorage(),
+    };
     this.onStateChange = onStateChange;
   }
 
@@ -125,7 +130,7 @@ export class Cart {
 
   // At most once an hour, unless the server said that the cart is out of date
   sync = async ({ force = false } = {}) => {
-    const lastSync = parseInt(safeLocalStorageGet("lastSync") ?? "0");
+    const lastSync = parseInt(safeLocalStorageGet("lastSync") ?? "0", 10);
     if (!force && Date.now() - lastSync < 1000 * 60 * 60) return;
 
     const syncedCart = await syncCartAction(this.state.items);

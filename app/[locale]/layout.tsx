@@ -1,18 +1,17 @@
+import { Analytics } from "@vercel/analytics/react";
+import { Inter as FontSans } from "next/font/google";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import NavBar from "@/components/NavBar";
 import { Toaster } from "@/components/ui/toaster";
 import { routing } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
-import { Analytics } from "@vercel/analytics/react";
-import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter as FontSans } from "next/font/google";
-import { notFound } from "next/navigation";
 import "../globals.css";
 import { Providers } from "../providers";
 
 const fontSans = FontSans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
 });
 
 export function generateStaticParams() {
@@ -81,18 +80,12 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
-      <Providers>
-        <NextIntlClientProvider messages={messages}>
-          <body
-            className={cn(
-              "bg-background-content text-foreground font-sans antialiased min-h-screen",
-              fontSans.variable,
-            )}
-            suppressHydrationWarning={true}
-          >
+    <html lang={locale} className={fontSans.variable} suppressHydrationWarning>
+      <body className="bg-background-content text-foreground font-sans antialiased min-h-screen">
+        <Providers>
+          <NextIntlClientProvider messages={messages}>
             <NavBar />
-            <main className="flex flex-col min-h-[calc(100vh-72px)] max-w-screen-xl mx-auto px-3 md:px-4 lg:px-6">
+            <main className="flex flex-col min-h-[calc(100vh-72px)] max-w-(--breakpoint-xl) mx-auto px-3 md:px-4 lg:px-6">
               <div className="flex flex-col flex-auto py-3 md:py-6">{children}</div>
               <footer className="w-full border-t p-8 mt-auto">
                 <p className="text-center text-xs">
@@ -102,9 +95,9 @@ export default async function LocaleLayout({
             </main>
             <Toaster />
             {process.env.VERCEL_ENV === "production" && <Analytics />}
-          </body>
-        </NextIntlClientProvider>
-      </Providers>
+          </NextIntlClientProvider>
+        </Providers>
+      </body>
     </html>
   );
 }

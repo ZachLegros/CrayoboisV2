@@ -1,8 +1,8 @@
 "use server";
 
+import type { ClientOrder, OrderStatus } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import type { ClientOrder, OrderStatus } from "@prisma/client";
 
 export async function getOrders(): Promise<ClientOrder[]> {
   if (await isAdmin()) {

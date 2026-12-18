@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useCallback, useMemo, useState } from "react";
 import ImageListWithLoading from "@/components/ImageListWithLoading";
 import ImageWithLoading from "@/components/ImageWithLoading";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +20,6 @@ import {
   isProduct,
 } from "@/lib/productUtils";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import { useCallback, useMemo, useState } from "react";
 import { useCartStore } from "./store";
 import type { CartItemType, CartProductType } from "./types";
 
@@ -37,7 +37,7 @@ export default function CartItem(props: {
   const [selectedQuantity, setSelectedQuantity] = useState(item.quantity);
 
   const handleQuantityChange = (value: string) => {
-    const quantity = parseInt(value);
+    const quantity = parseInt(value, 10);
     setSelectedQuantity(quantity);
     cart.updateItem(product.id, "quantity", quantity);
   };

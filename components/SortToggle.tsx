@@ -2,12 +2,11 @@ import { TiArrowSortedDown, TiArrowSortedUp, TiArrowUnsorted } from "react-icons
 
 export default function SortToggle(props: {
   sort: "asc" | "desc" | false;
-  onClick?: () => void;
   className?: string;
 }) {
-  const { sort, onClick, className } = props;
+  const { sort, className } = props;
   return (
-    <span className={className} onClick={onClick}>
+    <span className={className}>
       {sort ? (
         sort === "desc" ? (
           <TiArrowSortedDown className="inline-block" />

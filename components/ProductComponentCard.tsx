@@ -1,10 +1,10 @@
 "use client";
 
-import { cad } from "@/lib/currencyFormatter";
-import { isMaterial } from "@/lib/productUtils";
 import type { Hardware, Material } from "@prisma/client";
 import { useTheme } from "next-themes";
 import { FaEarthAmericas } from "react-icons/fa6";
+import { cad } from "@/lib/currencyFormatter";
+import { isMaterial } from "@/lib/productUtils";
 import ImageWithLoading from "./ImageWithLoading";
 import { Badge } from "./ui/badge";
 import { CardInteractive } from "./ui/card";
@@ -27,7 +27,7 @@ export default function ProductComponentCard(props: {
             quality={80}
           />
         </div>
-        <div className="flex flex-col flex-grow gap-1">
+        <div className="flex flex-col grow gap-1">
           <div className="flex justify-between text-sm md:text-md xl:text-lg">
             <b>{component.name}</b>
           </div>
@@ -67,13 +67,11 @@ function ComponentDetails(props: { component: Material | Hardware }) {
   }
 
   return (
-    <>
-      <Badge
-        variant={theme === "dark" ? "default-faded" : "default"}
-        className="text-2xs md:text-xs font-bold"
-      >
-        {component.color}
-      </Badge>
-    </>
+    <Badge
+      variant={theme === "dark" ? "default-faded" : "default"}
+      className="text-2xs md:text-xs font-bold"
+    >
+      {component.color}
+    </Badge>
   );
 }

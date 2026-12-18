@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { useTransition } from "react";
+import { FaGlobe } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,9 +13,6 @@ import {
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { useLocale } from "next-intl";
-import { useTransition } from "react";
-import { FaGlobe } from "react-icons/fa";
 
 const languageNames: Record<string, string> = {
   fr: "Français",

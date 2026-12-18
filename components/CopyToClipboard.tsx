@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@uidotdev/usehooks";
 import { useState } from "react";
 import { FaCheck, FaCopy } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
 
 export default function CopyToClipboard(props: { text: string }) {
   const { text } = props;

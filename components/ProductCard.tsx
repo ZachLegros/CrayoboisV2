@@ -1,13 +1,13 @@
 "use client";
 
-import { useCartStore } from "@/app/[locale]/cart/store";
-import { useToast } from "@/components/ui/use-toast";
-import { useRouter } from "@/i18n/navigation";
-import { cad } from "@/lib/currencyFormatter";
 import type { Product } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaExpandAlt } from "react-icons/fa";
+import { useCartStore } from "@/app/[locale]/cart/store";
+import { useToast } from "@/components/ui/use-toast";
+import { useRouter } from "@/i18n/navigation";
+import { cad } from "@/lib/currencyFormatter";
 import ImageWithLoading from "./ImageWithLoading";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";

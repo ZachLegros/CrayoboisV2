@@ -1,12 +1,12 @@
 "use client";
 
+import type { Product } from "@prisma/client";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo } from "react";
 import ItemsGrid from "@/components/ItemsGrid";
 import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import type { Product } from "@prisma/client";
-import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
 import { useProductsStore } from "./store";
 
 export default function ProductsGrid(props: { products: Product[] }) {

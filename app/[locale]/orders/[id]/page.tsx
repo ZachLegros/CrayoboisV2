@@ -1,18 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { use, useEffect } from "react";
+import { FaChevronLeft } from "react-icons/fa";
 import FloatingBar from "@/components/FloatingBar";
 import OrderBreakdown from "@/components/OrderBreakdown";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { FaChevronLeft } from "react-icons/fa";
 import { getUserOrders } from "../actions";
 import Loading from "../loading";
 import useUserOrdersStore from "../store";
 
-export default function UserOrderPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function UserOrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
   const router = useRouter();
   const t = useTranslations("orders");
   const { orders, setOrders } = useUserOrdersStore();

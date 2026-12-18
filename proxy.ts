@@ -1,11 +1,11 @@
 import { getSessionCookie } from "better-auth/cookies";
-import createIntlMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
+import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const [, locale, path = ""] =
     request.nextUrl.pathname.match(/^\/(fr|en)(\/.*)?$/) ?? [];
 

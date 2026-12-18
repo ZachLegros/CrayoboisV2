@@ -1,13 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useMemo } from "react";
 import FloatingBar from "@/components/FloatingBar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { Separator } from "@/components/ui/separator";
 import { cad } from "@/lib/currencyFormatter";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useMemo } from "react";
 import CartBreakdown from "./cart-breakdown";
 import CartItem from "./cart-item";
 import EmptyCart from "./empty-cart";
@@ -53,7 +53,7 @@ export default function Cart() {
 
   return (
     <>
-      <Card className="animate-in w-full h-max space-y-4 p-3 dark:bg-background dark:border-none dark:shadow-none">
+      <Card className="animate-in flex flex-col gap-4 w-full h-max p-3 dark:bg-background dark:border-none dark:shadow-none">
         {cartItems}
         <Separator className="flex md:hidden" />
         <div className="flex md:hidden justify-between text-xl py-4">
@@ -61,7 +61,7 @@ export default function Cart() {
           <span>{cad(cartState.breakdown.subtotal)}</span>
         </div>
       </Card>
-      <div className="hidden md:flex w-full lg:min-w-80 lg:max-w-80 h-max flex-grow sticky top-0 -mt-[calc(4rem+1.5rem+1px)] pt-[calc(1.5rem+2rem+2rem+1px)]">
+      <div className="hidden md:flex w-full lg:min-w-80 lg:max-w-80 h-max grow sticky top-0 -mt-[calc(4rem+1.5rem+1px)] pt-[calc(1.5rem+2rem+2rem+1px)]">
         <Card className="grid grid-flow-col lg:grid-flow-row gap-5 w-full h-max text-sm p-3 md:text-md lg:text-lg dark:bg-background dark:border-none dark:shadow-none">
           <CartBreakdown />
         </Card>

@@ -1,13 +1,13 @@
 "use client";
 
+import type { Product } from "@prisma/client";
+import { useCallback, useEffect } from "react";
 import EditableField from "@/components/EditableField";
 import Field from "@/components/Field";
 import ImageInput from "@/components/ImageInput";
 import { useToast } from "@/components/ui/use-toast";
 import { cad } from "@/lib/currencyFormatter";
 import { cn } from "@/lib/utils";
-import type { Product } from "@prisma/client";
-import { useCallback, useEffect } from "react";
 import { uploadImage } from "../../actions";
 import useAdminStore from "../../store";
 import { getProducts } from "../actions";

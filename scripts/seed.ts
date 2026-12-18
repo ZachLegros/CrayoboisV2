@@ -1,8 +1,7 @@
-import { PrismaClient } from "@prisma/client";
 import sharp from "sharp";
+import prisma from "@/lib/prisma";
 
 // Adds a small sample catalog. Does nothing if the database already has products.
-const prisma = new PrismaClient();
 
 const addImage = async (background: string) => {
   const data = await sharp({

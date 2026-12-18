@@ -1,9 +1,9 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import type { Props as ApexChartProps } from "react-apexcharts";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Chart(props: ApexChartProps) {
   const { ...chartProps } = props;

@@ -1,8 +1,8 @@
 "use server";
 
+import type { Hardware } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import type { Hardware } from "@prisma/client";
 import { uploadImage } from "../actions";
 
 export async function getHardwares(): Promise<Hardware[]> {

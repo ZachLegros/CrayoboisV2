@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { FaUser } from "react-icons/fa";
 import { useCartStore } from "@/app/[locale]/cart/store";
 import { useUserStore } from "@/app/user-store";
 import {
@@ -11,9 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { FaUser } from "react-icons/fa";
 import { Button } from "./ui/button";
 
 export default function AuthButton() {

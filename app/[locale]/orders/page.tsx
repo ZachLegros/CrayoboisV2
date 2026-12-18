@@ -1,5 +1,8 @@
 "use client";
 
+import type { OrderStatus, Product } from "@prisma/client";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -16,9 +19,6 @@ import { useMediaQuery } from "@/lib/hooks";
 import { gtSm } from "@/lib/mediaQueries";
 import type { CustomProduct, WithComponents } from "@/lib/productUtils";
 import { dayjs } from "@/lib/utils";
-import type { OrderStatus, Product } from "@prisma/client";
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
 import { getUserOrders } from "./actions";
 import useUserOrdersStore from "./store";
 

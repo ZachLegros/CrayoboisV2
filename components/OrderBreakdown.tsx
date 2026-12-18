@@ -1,9 +1,9 @@
+import type { ClientOrder } from "@prisma/client";
+import { useLocale, useTranslations } from "next-intl";
 import { ItemImages } from "@/app/[locale]/cart/cart-item";
 import { cad } from "@/lib/currencyFormatter";
 import type { DbProduct } from "@/lib/productUtils";
 import { dayjs, getNetAmount, getTps, getTvq } from "@/lib/utils";
-import type { ClientOrder } from "@prisma/client";
-import { useLocale, useTranslations } from "next-intl";
 import {
   Table,
   TableBody,

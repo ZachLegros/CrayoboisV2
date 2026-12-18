@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
 
 export default function EmptyCart() {
   const router = useRouter();

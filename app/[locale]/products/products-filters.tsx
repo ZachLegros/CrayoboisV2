@@ -1,6 +1,6 @@
-import Filter from "@/components/Filter";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import Filter from "@/components/Filter";
 import type { PriceFilterValue } from "../custom-order/store";
 import { useProductsStore } from "./store";
 
@@ -14,19 +14,17 @@ export default function ProductFilters() {
   }, [products, priceFilter]);
 
   return (
-    <>
-      <Filter
-        filterName={t("byPrice")}
-        filterValues={[
-          { value: "desc", label: t("priceDescending") },
-          { value: "asc", label: t("priceAscending") },
-        ]}
-        currentValue={priceFilter.value}
-        setValue={(value) => priceFilter.setValue(value as PriceFilterValue)}
-        filterEnabled={priceFilter.enabled}
-        setFilterEnabled={priceFilter.setEnabled}
-        isDisabled={isDisabled}
-      />
-    </>
+    <Filter
+      filterName={t("byPrice")}
+      filterValues={[
+        { value: "desc", label: t("priceDescending") },
+        { value: "asc", label: t("priceAscending") },
+      ]}
+      currentValue={priceFilter.value}
+      setValue={(value) => priceFilter.setValue(value as PriceFilterValue)}
+      filterEnabled={priceFilter.enabled}
+      setFilterEnabled={priceFilter.setEnabled}
+      isDisabled={isDisabled}
+    />
   );
 }

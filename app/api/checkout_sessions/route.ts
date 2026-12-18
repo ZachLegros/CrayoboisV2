@@ -1,7 +1,7 @@
+import Stripe from "stripe";
 import { getSessionUser } from "@/lib/auth";
 import { prepareCheckout, releaseCheckout, reserveCheckout } from "@/lib/checkout";
 import { toCents } from "@/lib/pricing";
-import Stripe from "stripe";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
@@ -36,9 +36,9 @@ export async function POST(req: Request) {
 
     const expiresAt = new Date(Date.now() + SESSION_MINUTES * 60 * 1000 + 5000);
     const session = await stripe.checkout.sessions.create({
-      ui_mode: "embedded",
+      ui_mode: "embedded_page",
       mode: "payment",
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       billing_address_collection: "required",
       expires_at: Math.floor(expiresAt.getTime() / 1000),
       line_items: [

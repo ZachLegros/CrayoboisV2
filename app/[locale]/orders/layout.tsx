@@ -1,5 +1,5 @@
-import { Card } from "@/components/ui/card";
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 
 export default function Layout(props: { children: ReactNode }) {
   const { children } = props;

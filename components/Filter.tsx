@@ -1,8 +1,8 @@
 "use client";
 
-import CheckButton from "@/components/CheckButton";
 import type { ReactNode } from "react";
 import { UnmountClosed as Collapse } from "react-collapse";
+import CheckButton from "@/components/CheckButton";
 import { Label } from "./ui/label";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
