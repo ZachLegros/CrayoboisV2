@@ -88,7 +88,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     const updatedMaterial = { ...get().materials[materialId], [property]: value };
     const newMaterials = { ...get().materials, [materialId]: updatedMaterial };
     set({ materials: newMaterials });
-    return updateMaterialInDb(updatedMaterial).then((success) => {
+    return updateMaterialInDb(materialId, { [property]: value }).then((success) => {
       if (!success) {
         set({ materials: originalMaterials });
       }
@@ -116,7 +116,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     const updatedHardware = { ...get().hardwares[hardwareId], [property]: value };
     const newHardwares = { ...get().hardwares, [hardwareId]: updatedHardware };
     set({ hardwares: newHardwares });
-    return updateHardwareInDb(updatedHardware).then((success) => {
+    return updateHardwareInDb(hardwareId, { [property]: value }).then((success) => {
       if (!success) {
         set({ hardwares: originalHardwares });
       }
@@ -148,7 +148,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     const updatedProduct = { ...get().products[productId], [property]: newValue };
     const newProducts = { ...get().products, [productId]: updatedProduct };
     set({ products: newProducts });
-    return updateProductInDb(updatedProduct).then((success) => {
+    return updateProductInDb(productId, { [property]: newValue }).then((success) => {
       if (!success) {
         set({ products: originalProducts });
       }

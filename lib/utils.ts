@@ -3,6 +3,7 @@ import { type ClassValue, clsx } from "clsx";
 import dayjslib from "dayjs";
 import "dayjs/locale/fr-ca";
 import { twMerge } from "tailwind-merge";
+import { TPS_RATE, TVQ_RATE } from "./pricing";
 
 dayjslib.locale("fr-ca");
 export const dayjs = dayjslib;
@@ -21,11 +22,11 @@ export function shuffleArray<T>(array: T[]) {
 }
 
 export function getTps(amount: number) {
-  return amount * 0.05;
+  return amount * TPS_RATE;
 }
 
 export function getTvq(amount: number) {
-  return amount * 0.09975;
+  return amount * TVQ_RATE;
 }
 
 export function map(

@@ -3,8 +3,6 @@
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import type { Hardware } from "@prisma/client";
-import snakeCase from "lodash.snakecase";
-import { v4 } from "uuid";
 import { uploadImage } from "../actions";
 
 export async function getHardwares(): Promise<Hardware[]> {
@@ -14,11 +12,11 @@ export async function getHardwares(): Promise<Hardware[]> {
   return [];
 }
 
-export async function updateHardwareInDb(hardware: Hardware) {
+export async function updateHardwareInDb(id: string, data: Partial<Hardware>) {
   if (await isAdmin()) {
     await prisma.hardware.update({
-      where: { id: hardware.id },
-      data: { ...hardware },
+      where: { id },
+      data,
     });
     return true;
   }
@@ -41,15 +39,8 @@ export async function addNewHardware({
   try {
     if (!(await isAdmin())) throw new Error("Not admin");
 
-    const url = await uploadImage(
-      image,
-      "inventory",
-      `hardwares/${snakeCase(name)}_${v4()}.jpg`,
-      { width: 256, height: 256, fit: "cover" },
-    );
+    const url = await uploadImage(image, 256);
     if (!url) throw new Error("Error uploading image");
-
-    console.log("New hardware image url:", url);
 
     await prisma.hardware.create({
       data: {

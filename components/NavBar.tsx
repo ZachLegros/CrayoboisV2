@@ -3,7 +3,6 @@
 import { useCartStore } from "@/app/[locale]/cart/store";
 import useUserStore from "@/app/user-store";
 import { Link, usePathname } from "@/i18n/navigation";
-import { hasAdminRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
@@ -165,7 +164,7 @@ export function MobileNavLinks(props: {
               {t("logout")}
             </Link>
           </li>
-          {hasAdminRole(user) && (
+          {user.isAdmin && (
             <>
               <span className="w-full border" />
               <li className="text-xl font-semibold">{t("admin")}</li>

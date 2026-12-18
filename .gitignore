@@ -41,3 +41,4 @@ data/*
 
 certificates
 *.backup
+!.env.example

@@ -116,15 +116,10 @@
   },
   "login": {
     "title": "Connexion",
-    "description": "Connectez-vous à Crayobois pour suivre une commande ou consulter l'historique de toutes vos commandes.",
-    "emailLabel": "Email",
-    "emailPlaceholder": "vous@example.com",
-    "otpSent": "Un code à 6 chiffres a été envoyé à {email}",
-    "otpLabel": "Code à 6 chiffres",
-    "otpPlaceholder": "******",
-    "loginButton": "Connexion",
-    "verifyButton": "Vérifier le code",
-    "redirecting": "Redirection en cours"
+    "description": "Connectez-vous pour consulter l'historique de vos commandes.",
+    "googleButton": "Continuer avec Google",
+    "optional": "Vous n'avez pas besoin de compte pour passer une commande.",
+    "error": "La connexion a échoué. Veuillez réessayer."
   },
   "contact": {
     "title": "Contacter notre équipe",
