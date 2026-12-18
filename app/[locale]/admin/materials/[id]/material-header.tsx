@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { FaChevronLeft } from "react-icons/fa";
 
 export default function MaterialHeader() {

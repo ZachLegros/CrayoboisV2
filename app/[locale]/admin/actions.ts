@@ -1,8 +1,7 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { createNoCookiesClient } from "@/lib/supabase/serverNoCookies";
-import { cookies } from "next/headers";
+import { isAdmin } from "@/lib/auth";
+import { createServiceRoleClient } from "@/lib/supabase/serviceRole";
 import sharp, { type ResizeOptions } from "sharp";
 
 export async function uploadImage(
@@ -12,16 +11,9 @@ export async function uploadImage(
   resizeOptions: ResizeOptions,
 ) {
   try {
-    const cookieStore = cookies();
-    let supabase = createClient(cookieStore);
+    if (!(await isAdmin())) throw new Error("Not admin");
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const isAdmin = session?.user.user_metadata.role === "admin";
-    if (!isAdmin) throw new Error("Not admin");
-
-    supabase = createNoCookiesClient();
+    const supabase = createServiceRoleClient();
 
     const imageWithoutB64Header = base64JpgImg.split(";base64,").pop() as string;
 

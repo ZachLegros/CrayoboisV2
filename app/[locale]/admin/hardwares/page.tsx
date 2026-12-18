@@ -1,12 +1,15 @@
 export const dynamic = "force-dynamic";
 
 import { Button } from "@/components/ui/button";
+import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { FaPlus } from "react-icons/fa";
 import CreateHardware from "./create-hardware";
 import HardwaresTable from "./hardwares-table";
 
 export default async function AdminMaterials() {
+  await requireAdmin();
+
   const hardwares = await prisma.hardware.findMany();
 
   return (
