@@ -19,6 +19,10 @@ Bun is the package manager and script runner. Environment variables are listed i
 
 `bun migrate:prod` uses `.env.production.local` and acts on the live database.
 
+## Deployment
+
+Commit and push straight to `main`, which deploys to production. Do not use the `staging` branch or open release pull requests: the site has no active users, so the extra step is not worth it.
+
 ## Architecture
 
 ### Checkout
