@@ -1,42 +1,28 @@
 "use server";
 
 import { isAdmin } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/serviceRole";
-import sharp, { type ResizeOptions } from "sharp";
+import prisma from "@/lib/prisma";
+import sharp from "sharp";
 
-export async function uploadImage(
-  base64JpgImg: string,
-  bucketId: string,
-  storagePath: string,
-  resizeOptions: ResizeOptions,
-) {
+// Save a square JPEG in the database and return its URL
+export async function uploadImage(base64Image: string, size: number) {
   try {
     if (!(await isAdmin())) throw new Error("Not admin");
 
-    const supabase = createServiceRoleClient();
-
-    const imageWithoutB64Header = base64JpgImg.split(";base64,").pop() as string;
-
-    const binaryImage = Buffer.from(imageWithoutB64Header, "base64");
-    // resize image
-    const jpg = await sharp(binaryImage)
-      .resize(resizeOptions)
+    const input = Buffer.from(
+      base64Image.split(";base64,").pop() as string,
+      "base64",
+    );
+    const data = await sharp(input)
+      .resize({ width: size, height: size, fit: "cover" })
       .jpeg({ quality: 75 })
       .toBuffer();
 
-    const { data, error } = await supabase.storage
-      .from(bucketId)
-      .upload(storagePath, jpg, {
-        upsert: true,
-        contentType: "image/jpg",
-      });
-
-    if (error) {
-      throw error;
-    }
-
-    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucketId}/${data.path}`;
-    return url;
+    const { id } = await prisma.image.create({
+      data: { data, type: "image/jpeg" },
+      select: { id: true },
+    });
+    return `/api/images/${id}`;
   } catch (error) {
     console.error("Error uploading image", error);
     return null;

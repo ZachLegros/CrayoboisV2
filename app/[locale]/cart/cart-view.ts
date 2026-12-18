@@ -1,10 +1,6 @@
+import { getBreakdown, isShippingFree } from "@/lib/pricing";
 import { type DbProduct, getHardwareId, getMaterialId } from "@/lib/productUtils";
-import {
-  getTps,
-  getTvq,
-  safeLocalStorageGet,
-  safeLocalStorageSet,
-} from "@/lib/utils";
+import { safeLocalStorageGet, safeLocalStorageSet } from "@/lib/utils";
 import { fetchShippingMethods, syncCart as syncCartAction } from "./actions";
 import type {
   CartItemData,
@@ -13,7 +9,6 @@ import type {
   CartProductType,
   CartState,
 } from "./types";
-import { isShippingFree } from "./utils";
 
 export class Cart {
   private state: CartState = {
@@ -21,13 +16,7 @@ export class Cart {
     itemData: {},
     shipping: null,
     shippingMethods: [],
-    breakdown: {
-      subtotal: 0,
-      tps: 0,
-      tvq: 0,
-      shipping: 0,
-      total: 0,
-    },
+    breakdown: getBreakdown([], 0),
   };
   onStateChange: (state: CartState) => void;
 
@@ -124,36 +113,20 @@ export class Cart {
   };
 
   private inferBreakdown = () => {
-    if (!this.state.shipping) {
-      this.setState({
-        breakdown: {
-          subtotal: 0,
-          tps: 0,
-          tvq: 0,
-          shipping: 0,
-          total: 0,
-        },
-      });
-      return;
-    }
-    const subtotal = this.getTotalItemsPrice();
-    const tps = getTps(subtotal);
-    const tvq = getTvq(subtotal);
-    const shippingPrice = this.state.shipping.price;
-    this.setState({
-      breakdown: {
-        subtotal,
-        tps,
-        tvq,
-        shipping: shippingPrice,
-        total: subtotal + tps + tvq + shippingPrice,
-      },
-    });
+    const { items, itemData, shipping } = this.state;
+    const pricedItems = shipping
+      ? items.map((item) => ({
+          price: itemData[item.product.id]?.price ?? 0,
+          quantity: item.quantity,
+        }))
+      : [];
+    this.setState({ breakdown: getBreakdown(pricedItems, shipping?.price ?? 0) });
   };
 
-  sync = async () => {
+  // At most once an hour, unless the server said that the cart is out of date
+  sync = async ({ force = false } = {}) => {
     const lastSync = parseInt(safeLocalStorageGet("lastSync") ?? "0");
-    if (lastSync && Date.now() - lastSync < 1000 * 60 * 60) return;
+    if (!force && Date.now() - lastSync < 1000 * 60 * 60) return;
 
     const syncedCart = await syncCartAction(this.state.items);
     const newCartItems: CartItems = syncedCart.map(({ product, quantity }) => ({

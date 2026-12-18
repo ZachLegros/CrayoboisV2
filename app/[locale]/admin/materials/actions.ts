@@ -3,8 +3,6 @@
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import type { Material } from "@prisma/client";
-import snakeCase from "lodash.snakecase";
-import { v4 } from "uuid";
 import { uploadImage } from "../actions";
 
 export async function getMaterials(): Promise<Material[]> {
@@ -14,11 +12,11 @@ export async function getMaterials(): Promise<Material[]> {
   return [];
 }
 
-export async function updateMaterialInDb(material: Material) {
+export async function updateMaterialInDb(id: string, data: Partial<Material>) {
   if (await isAdmin()) {
     await prisma.material.update({
-      where: { id: material.id },
-      data: { ...material },
+      where: { id },
+      data,
     });
     return true;
   }
@@ -43,15 +41,8 @@ export async function addNewMaterial({
   try {
     if (!(await isAdmin())) throw new Error("Not admin");
 
-    const url = await uploadImage(
-      image,
-      "inventory",
-      `materials/${snakeCase(name)}_${v4()}.jpg`,
-      { width: 256, height: 256, fit: "cover" },
-    );
+    const url = await uploadImage(image, 256);
     if (!url) throw new Error("Error uploading image");
-
-    console.log("New material image url:", url);
 
     await prisma.material.create({
       data: {

@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
-import { hasAdminRole } from "@/lib/roles";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaUser } from "react-icons/fa";
@@ -19,7 +18,7 @@ import { Button } from "./ui/button";
 
 export default function AuthButton() {
   const router = useRouter();
-  const { user, signOut, getCurrentUser } = useUserStore();
+  const { user, signOut, fetchUser } = useUserStore();
   const { cart } = useCartStore();
   const t = useTranslations("nav");
 
@@ -50,11 +49,11 @@ export default function AuthButton() {
   };
 
   useEffect(() => {
-    if (!user) getCurrentUser();
-  }, [user, getCurrentUser]);
+    if (!user) fetchUser();
+  }, []);
 
   useEffect(() => {
-    if (hasAdminRole(user)) setItems([...adminItems, ...defaultItems]);
+    if (user?.isAdmin) setItems([...adminItems, ...defaultItems]);
     else setItems(defaultItems);
   }, [user, t]);
 
@@ -74,7 +73,7 @@ export function UserMenu(props: {
   onLogout: () => void;
 }) {
   const { items, onLogout } = props;
-  const { email } = useUserStore();
+  const { user } = useUserStore();
   const router = useRouter();
   const t = useTranslations("nav");
 
@@ -86,7 +85,7 @@ export function UserMenu(props: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuLabel>{email}</DropdownMenuLabel>
+        <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.map((item) => (
           <DropdownMenuItem onClick={() => router.push(item.href)} key={item.label}>

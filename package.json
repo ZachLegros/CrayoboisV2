@@ -5,17 +5,15 @@
   },
   "scripts": {
     "dev": "bun clean && next dev --turbo",
-    "build": "bun generate && next build",
+    "build": "prisma generate && next build",
     "start": "next start",
-    "generate": "prisma generate",
     "clean": "rimraf .next/",
     "lint": "biome check --no-errors-on-unmatched --files-ignore-unknown=true --apply .",
-    "migrate": "dotenv -e .env.development.local -- prisma migrate dev && bun seed-triggers",
-    "seed": "bun --env-file=.env.development.local data/seed.ts --dev",
-    "seed-triggers": "bun --env-file=.env.development.local lib/seedTriggers.ts",
-    "migrate:prod": "dotenv -e .env.production.local -- prisma migrate deploy && bun seed-triggers:prod",
-    "seed:prod": "bun --env-file=.env.production.local data/seed.ts",
-    "seed-triggers:prod": "bun --env-file=.env.production.local lib/seedTriggers.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "migrate": "dotenv -e .env.development.local -- prisma migrate dev",
+    "migrate:prod": "dotenv -e .env.production.local -- prisma migrate deploy",
+    "seed": "bun --env-file=.env.development.local scripts/seed.ts",
     "studio": "dotenv -e .env.development.local -- prisma studio",
     "prepare": "husky install"
   },
@@ -38,13 +36,12 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "@stripe/react-stripe-js": "^2.4.0",
     "@stripe/stripe-js": "^2.2.2",
-    "@supabase/ssr": "latest",
-    "@supabase/supabase-js": "latest",
     "@tanstack/react-table": "^8.11.7",
     "@uidotdev/usehooks": "^2.4.1",
     "@vercel/analytics": "^1.1.2",
     "apexcharts": "^3.45.2",
     "autoprefixer": "10.4.15",
+    "better-auth": "1.7.31",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "cmdk": "^0.2.0",
@@ -52,7 +49,6 @@
     "dayjs": "^1.11.10",
     "embla-carousel-autoplay": "^8.0.0-rc19",
     "embla-carousel-react": "^8.0.0-rc19",
-    "lodash.snakecase": "^4.1.1",
     "next": "^14.1.0",
     "next-intl": "^4.7.0",
     "next-themes": "^0.2.1",
@@ -77,7 +73,6 @@
   "devDependencies": {
     "@biomejs/biome": "1.5.3",
     "@types/bun": "^1.0.1",
-    "@types/lodash.snakecase": "^4.1.9",
     "@types/node": "20.3.1",
     "@types/react": "^18.2.8",
     "@types/react-collapse": "^5.0.4",
@@ -89,11 +84,12 @@
     "eslint-config-next": "^14.1.0",
     "husky": "^8.0.0",
     "lint-staged": "^15.2.0",
-    "postgres": "^3.4.3",
     "prisma": "5.7.1",
     "rimraf": "^5.0.5"
   },
   "lint-staged": {
-    "*": ["biome check --no-errors-on-unmatched --files-ignore-unknown=true --apply"]
+    "*": [
+      "biome check --no-errors-on-unmatched --files-ignore-unknown=true --apply"
+    ]
   }
 }

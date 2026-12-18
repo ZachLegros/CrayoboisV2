@@ -3,8 +3,6 @@
 import { isAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import type { Product } from "@prisma/client";
-import snakeCase from "lodash.snakecase";
-import { v4 } from "uuid";
 import { uploadImage } from "../actions";
 
 export async function getProducts(): Promise<Product[]> {
@@ -14,11 +12,11 @@ export async function getProducts(): Promise<Product[]> {
   return [];
 }
 
-export async function updateProductInDb(product: Product) {
+export async function updateProductInDb(id: string, data: Partial<Product>) {
   if (await isAdmin()) {
     await prisma.product.update({
-      where: { id: product.id },
-      data: { ...product },
+      where: { id },
+      data,
     });
     return true;
   }
@@ -41,19 +39,8 @@ export async function addNewProduct({
   try {
     if (!(await isAdmin())) throw new Error("Not admin");
 
-    const url = await uploadImage(
-      image,
-      "products",
-      `${snakeCase(name)}_${v4()}.jpg`,
-      {
-        width: 1024,
-        height: 1024,
-        fit: "cover",
-      },
-    );
+    const url = await uploadImage(image, 1024);
     if (!url) throw new Error("Error uploading image");
-
-    console.log("New product image url:", url);
 
     await prisma.product.create({
       data: {

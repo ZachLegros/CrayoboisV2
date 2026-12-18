@@ -116,15 +116,10 @@
   },
   "login": {
     "title": "Login",
-    "description": "Log in to Crayobois to track an order or view your order history.",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@example.com",
-    "otpSent": "A 6-digit code has been sent to {email}",
-    "otpLabel": "6-digit code",
-    "otpPlaceholder": "******",
-    "loginButton": "Login",
-    "verifyButton": "Verify code",
-    "redirecting": "Redirecting"
+    "description": "Sign in to see your order history.",
+    "googleButton": "Continue with Google",
+    "optional": "You don't need an account to place an order.",
+    "error": "Sign-in failed. Please try again."
   },
   "contact": {
     "title": "Contact our team",
