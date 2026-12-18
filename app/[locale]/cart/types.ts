@@ -1,3 +1,4 @@
+import type { PriceBreakdown } from "@/lib/pricing";
 import type { DbProduct } from "@/lib/productUtils";
 import type { Shipping } from "@prisma/client";
 
@@ -11,14 +12,6 @@ export type CartItemData = {
   [key: string]: DbProduct | undefined;
 };
 export type CartItems = CartItemType<CartProductType>[];
-
-export type PriceBreakdown = {
-  subtotal: number;
-  tps: number;
-  tvq: number;
-  shipping: number;
-  total: number;
-};
 
 export type CartItemType<T> = {
   product: T;

@@ -1,6 +1,5 @@
 "use client";
 
-import useUserStore from "@/app/user-store";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -34,7 +33,6 @@ export default function Checkout(props: { sessionId?: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const { cart, cartState } = useCartStore();
-  const { user } = useUserStore();
   const [clientSecret, setClientSecret] = useState("");
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(false);
@@ -49,7 +47,7 @@ export default function Checkout(props: { sessionId?: string }) {
       if (error === "cart_is_empty") {
         toast({ title: tToast("cartEmpty") });
       } else if (error === "cart_out_of_sync") {
-        cart.sync();
+        cart.sync({ force: true });
         toast({
           title: tToast("productsUnavailable"),
           variant: "destructive",
@@ -79,7 +77,6 @@ export default function Checkout(props: { sessionId?: string }) {
             body: JSON.stringify({
               cart: cartState.items,
               shippingId: cartState.shipping.id,
-              userId: user?.id,
             }),
             credentials: "same-origin",
           });

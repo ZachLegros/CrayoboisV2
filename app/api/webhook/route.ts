@@ -1,45 +1,43 @@
+import { completeCheckout, releaseCheckout } from "@/lib/checkout";
 import Stripe from "stripe";
-import { handleExpire, handleSuccess } from "./createOrder";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
 
 export async function POST(req: Request) {
-  const sig = req.headers.get("stripe-signature");
-
-  if (!sig) throw new Error("Missing stripe-signature");
-
   let event: Stripe.Event;
   try {
-    const data = await req.text();
-    event = stripe.webhooks.constructEvent(data, sig, endpointSecret);
-  } catch (err) {
-    return new Response(
-      JSON.stringify({
-        error: `Webhook Error: ${
-          (err as Stripe.errors.StripeSignatureVerificationError).message
-        }`,
-      }),
-      {
-        status: 400,
-      },
+    event = stripe.webhooks.constructEvent(
+      await req.text(),
+      req.headers.get("stripe-signature") ?? "",
+      endpointSecret,
     );
+  } catch (err) {
+    return Response.json({ error: (err as Error).message }, { status: 400 });
   }
 
   try {
-    switch (event.type) {
-      case "checkout.session.completed":
-        return await handleSuccess(event);
-      case "checkout.session.expired":
-        return await handleExpire(event);
-      default:
-        console.log(`Unhandled event type ${event.type} for ${event.id}`);
-        throw new Error(`Unhandled event type ${event.type} for ${event.id}`);
+    if (event.type === "checkout.session.completed") {
+      const { id, customer_details } = event.data.object;
+      const address = customer_details?.address;
+      // The customer has paid: a missing detail must not lose the order
+      const order = await completeCheckout(id, {
+        email: customer_details?.email ?? "",
+        name: customer_details?.name ?? "",
+        street: [address?.line1, address?.line2].filter(Boolean).join(", "),
+        city: address?.city ?? "",
+        state: address?.state ?? "",
+        country: address?.country ?? "",
+        zip: address?.postal_code ?? "",
+      });
+      console.log("Order created:", order.id);
+    } else if (event.type === "checkout.session.expired") {
+      await releaseCheckout(event.data.object.id);
     }
-  } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ error: (error as Error).message }), {
-      status: 500,
-    });
+    return Response.json({ received: true });
+  } catch (err) {
+    // Stripe retries when the response is an error
+    console.error(err);
+    return Response.json({ error: (err as Error).message }, { status: 500 });
   }
 }

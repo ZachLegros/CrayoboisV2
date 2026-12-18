@@ -7,9 +7,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { cad } from "@/lib/currencyFormatter";
 import { cn } from "@/lib/utils";
 import type { Product } from "@prisma/client";
-import snakeCase from "lodash.snakecase";
 import { useCallback, useEffect } from "react";
-import { v4 } from "uuid";
 import { uploadImage } from "../../actions";
 import useAdminStore from "../../store";
 import { getProducts } from "../actions";
@@ -61,12 +59,7 @@ export default function ProductDetails(props: { productId: string }) {
         errorToast();
       }
       // upload image
-      const url = await uploadImage(
-        image,
-        "products",
-        `${snakeCase(product.name)}_${v4()}.jpg`,
-        { width: 500, height: 500, fit: "cover" },
-      );
+      const url = await uploadImage(image, 500);
       if (!url) {
         errorToast();
         return;

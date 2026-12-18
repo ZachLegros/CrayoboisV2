@@ -1,12 +1,16 @@
-import type {
-  CustomProduct as PrismaCustomProduct,
-  Hardware,
-  Material,
-  Product,
-} from "@prisma/client";
+import type { Hardware, Material, Product } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 
-export type CustomProduct<T = void> = PrismaCustomProduct & T;
+type BaseCustomProduct = {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  material_id: string;
+  hardware_id: string;
+};
+
+export type CustomProduct<T = unknown> = BaseCustomProduct & T;
 
 export type DbProduct = Product | CustomProduct | CustomProduct<WithComponents>;
 
