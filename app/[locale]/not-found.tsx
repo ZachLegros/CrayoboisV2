@@ -10,7 +10,6 @@ export default async function NotFound() {
   return (
     <section className="shell relative isolate flex flex-auto flex-col items-center justify-center overflow-hidden py-24 text-center lg:py-32">
       <LatheRings className="absolute top-1/2 left-1/2 -z-10 size-[42rem] max-w-[140vw] -translate-x-1/2 -translate-y-1/2 text-ring/25" />
-      <p className="kicker">{t("kicker")}</p>
       <p
         aria-hidden="true"
         className="mt-4 font-display text-[clamp(5rem,14vw,10rem)] leading-[0.9] font-medium tracking-[-0.04em] text-foreground/90"

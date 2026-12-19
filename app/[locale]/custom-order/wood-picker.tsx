@@ -148,7 +148,7 @@ export default function WoodPicker(props: {
                   aria-pressed={selected}
                   onClick={() => onSelect(wood)}
                   className={cn(
-                    "group flex h-full w-full flex-col rounded-[1.4rem] border bg-card p-2 text-left transition-[transform, box-shadow, border-color] duration-300 ease-out hover:-translate-y-1",
+                    "group flex h-full w-full flex-col rounded-[1.4rem] border bg-card p-2 text-left transition-[translate,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1",
                     selected
                       ? "-translate-y-0.5 border-ring/50 shadow-[0_28px_46px_-32px_rgb(168_69_10/0.55)] ring-2 ring-ring ring-offset-2 ring-offset-background"
                       : "border-border/70 hover:border-border hover:shadow-[0_26px_44px_-32px_rgb(56_36_16/0.48)]",

@@ -60,28 +60,11 @@ export default function Hero(props: {
 
   return (
     <section className="relative overflow-hidden">
-      {/* Soft warm wash behind the stage */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-16 -z-10 h-[78svh] min-h-[34rem]"
-        style={{
-          background:
-            "radial-gradient(52% 46% at 50% 46%, color-mix(in oklab, var(--amber) 26%, transparent) 0%, transparent 72%), radial-gradient(34% 38% at 80% 22%, color-mix(in oklab, var(--ring) 11%, transparent) 0%, transparent 70%), radial-gradient(30% 34% at 14% 62%, color-mix(in oklab, var(--moss) 13%, transparent) 0%, transparent 70%)",
-        }}
-      />
-
-      <div className="shell relative pt-4 lg:pt-5">
+      <div className="shell relative pt-5 lg:pt-8">
         {/* Hero copy */}
         <div className="grid gap-x-12 gap-y-4 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <p
-              className="hero-rise kicker"
-              style={{ "--i": 0 } as React.CSSProperties}
-            >
-              <span className="h-px w-7 bg-ring" aria-hidden />
-              {t("kicker")}
-            </p>
-            <h1 className="mt-3 font-display text-[clamp(2.3rem,min(5.4vw,8svh),4.9rem)] leading-[0.98] font-medium tracking-[-0.03em]">
+            <h1 className="font-display text-[clamp(2.3rem,min(5.4vw,8svh),4.9rem)] leading-[0.98] font-medium tracking-[-0.03em]">
               <span
                 className="hero-line block"
                 style={{ "--i": 1 } as React.CSSProperties}
@@ -118,7 +101,10 @@ export default function Hero(props: {
       </div>
 
       {/* The stage */}
-      <div className="relative mx-auto mt-2 w-full max-w-[96rem] px-1 sm:px-6">
+      <div
+        title={t("heroDrag")}
+        className="relative mx-auto mt-2 w-full max-w-[96rem] px-1 sm:px-6"
+      >
         <div
           className="group/stage hero-stage-in relative mx-auto h-[25svh] max-h-[25rem] min-h-[11.5rem] w-full sm:h-[28svh]"
           style={{ "--i": 4 } as React.CSSProperties}
@@ -133,26 +119,6 @@ export default function Hero(props: {
             label={t("penLabel", { wood: catalogName(wood.name, locale) })}
             className="h-full w-full"
           />
-
-          {/* Hint chip */}
-          <p className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full opacity-0 transition-opacity duration-300 group-focus-within/stage:opacity-100 group-hover/stage:opacity-100 border border-border/70 bg-cream/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-[0_8px_24px_-16px_rgb(56_36_16/0.5)] backdrop-blur-md sm:inline-flex">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-              className="text-ring"
-            >
-              <path d="M3 12a9 9 0 1 0 3-6.7" />
-              <path d="M3 4v5h5" />
-            </svg>
-            {t("heroDrag")}
-          </p>
         </div>
       </div>
 

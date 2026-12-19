@@ -16,7 +16,7 @@ export default function Loading() {
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:mt-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-16">
         {[...Array(6).keys()].map((item) => (
           <div key={item} className="flex flex-col">
-            <Skeleton className="aspect-[5/4] w-full rounded-[1.75rem]" />
+            <Skeleton className="aspect-square w-full rounded-[1.75rem]" />
             <div className="mt-5 space-y-2.5">
               <Skeleton className="h-6 w-3/4 rounded-lg" />
               <Skeleton className="h-4 w-1/3 rounded-full" />

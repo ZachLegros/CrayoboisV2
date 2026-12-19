@@ -136,9 +136,7 @@ export default function CartBreakdown() {
 
       {!isFree && (
         <div className="mt-6">
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            {t("shippingMethod")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("shippingMethod")}</p>
           <RadioGroup
             className="mt-3 gap-2.5"
             aria-label={t("shippingMethod")}

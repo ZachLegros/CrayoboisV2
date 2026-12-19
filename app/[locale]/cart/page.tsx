@@ -35,7 +35,6 @@ export default function CartPage() {
             <LuShoppingBag className="size-8" strokeWidth={1.7} />
             <span className="absolute -top-1 -right-1 size-3.5 rounded-full border-2 border-cream bg-amber" />
           </div>
-          <p className="kicker mt-8">{t("emptyKicker")}</p>
           <h1 className="mt-3 max-w-xl font-display text-[clamp(2.1rem,4.2vw,3.4rem)] leading-[1.05] font-medium tracking-[-0.025em]">
             {t("empty")}
           </h1>
@@ -65,7 +64,7 @@ export default function CartPage() {
 
   return (
     <div className="shell py-10 lg:py-16">
-      <PageHeader kicker={t("kicker")} title={t("title")}>
+      <PageHeader title={t("title")}>
         <p className="inline-flex w-max items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-1.5 text-sm font-semibold text-foreground shadow-[0_8px_20px_-18px_rgb(56_36_16/0.7)]">
           <span className="size-1.5 rounded-full bg-ring" aria-hidden="true" />
           {t("itemsCount", { count: totalQuantity })}

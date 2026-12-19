@@ -1,6 +1,5 @@
 "use client";
 
-import { Cross2Icon } from "@radix-ui/react-icons";
 import ImageWithLoading from "./ImageWithLoading";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 
@@ -29,9 +28,6 @@ export default function ExpandImage(props: {
         </div>
         <DialogTitle className="flex items-center justify-between gap-4 px-6 py-5 font-display text-xl font-medium">
           {alt}
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground/70">
-            <Cross2Icon className="size-4" />
-          </span>
         </DialogTitle>
       </DialogContent>
     </Dialog>

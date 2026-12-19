@@ -22,11 +22,7 @@ export default async function ProductsPage() {
   if (products.length === 0)
     return (
       <div className="shell pt-6 pb-20 lg:pt-10 lg:pb-28">
-        <PageHeader
-          kicker={t("kicker")}
-          title={t("allSold")}
-          intro={t("allSoldHint")}
-        >
+        <PageHeader title={t("allSold")} intro={t("allSoldHint")}>
           <Button
             size="lg"
             variant="cedar"

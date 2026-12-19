@@ -11,7 +11,6 @@ import {
   LuTreeDeciduous,
 } from "react-icons/lu";
 import ExpandImage from "@/components/ExpandImage";
-import { LatheRings } from "@/components/LatheRings";
 import { useLocalPrice } from "@/components/LocalPrice";
 import { getGrainUrl } from "@/components/pen/grain";
 import PenStage from "@/components/three/PenStage";
@@ -132,7 +131,6 @@ export default function Bench(props: {
       <div className="sticky top-16 z-30 border-b border-border/70 bg-background/92 shadow-[0_14px_28px_-26px_rgb(56_36_16/0.6)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-4 pt-2 pb-2.5 sm:px-6">
           <div className={studioClass}>
-            <LatheRings className="absolute top-1/2 left-1/2 h-[360%] w-auto -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-amber/50" />
             <PenStage
               grain={grain}
               hardware={hardware}
@@ -143,14 +141,6 @@ export default function Bench(props: {
               label={t("previewLabel", { name })}
               className="relative h-[82px] w-full"
             />
-            <div className="relative flex items-center justify-between gap-3 border-t border-border/50 bg-cream/80 px-3 py-1.5 backdrop-blur-sm">
-              <span className="min-w-0 truncate text-[0.8125rem] font-semibold">
-                {name}
-              </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums">
-                {price}
-              </span>
-            </div>
           </div>
           <TabList
             tabs={tabs}
@@ -176,7 +166,6 @@ export default function Bench(props: {
                     aria-hidden
                     className="texture-grain pointer-events-none absolute inset-0 opacity-20 mix-blend-multiply"
                   />
-                  <LatheRings className="pointer-events-none absolute top-1/2 left-1/2 h-[185%] w-auto -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-amber/55" />
                   <PenStage
                     grain={grain}
                     hardware={hardware}
@@ -196,17 +185,13 @@ export default function Bench(props: {
                 </div>
 
                 <div className="px-2 pt-4 pb-1.5">
-                  <p className="kicker">{t("kicker")}</p>
                   <h2 className="mt-1.5 font-display text-[1.65rem] leading-[1.08] font-medium tracking-[-0.02em]">
                     {name}
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {t("subtitle")}
-                  </p>
 
                   <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 pt-3">
-                    <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-                      {t("finishStep")}
+                    <span className="text-sm text-muted-foreground">
+                      {t("finish")}
                     </span>
                     <FinishPicker
                       finishes={finishes}
@@ -218,9 +203,7 @@ export default function Bench(props: {
 
                   <div className="mt-3 flex items-end justify-between gap-4 border-t border-border/60 pt-3.5">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                        {t("total")}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{t("total")}</p>
                       <p className="mt-1 font-display text-[2rem] leading-none font-medium tracking-[-0.02em] tabular-nums">
                         {price}
                       </p>
@@ -255,7 +238,7 @@ export default function Bench(props: {
           <section className="min-w-0 lg:col-span-7">
             {/* Floating pill that covers the seam while the wood cards scroll under it */}
             <div className="hidden pt-1.5 pb-3 lg:sticky lg:top-[4.5rem] lg:z-20 lg:block">
-              <div className="-mx-3 rounded-full border border-border/70 bg-background/95 px-3 py-1.5 shadow-[0_20px_36px_-30px_rgb(56_36_16/0.55)] backdrop-blur-md">
+              <div className="rounded-full bg-background">
                 <TabList
                   tabs={tabs}
                   tab={tab}
@@ -322,7 +305,7 @@ function TabList(props: {
     <div
       role="tablist"
       aria-label={t("title")}
-      className="grid grid-cols-2 gap-1.5 rounded-full border border-border/70 bg-card/85 p-1.5 shadow-[0_18px_36px_-30px_rgb(56_36_16/0.55)]"
+      className="grid grid-cols-2 gap-1.5 rounded-full border border-border/70 bg-card p-1.5"
     >
       {tabs.map(({ id, label, value }) => {
         const active = tab === id;
@@ -339,7 +322,7 @@ function TabList(props: {
             className={cn(
               "flex min-w-0 items-center gap-2.5 rounded-full px-3 py-1.5 text-left transition-[background-color,color,box-shadow] duration-300 sm:px-4 sm:py-2",
               active
-                ? "bg-ring text-white shadow-[0_14px_26px_-16px_rgb(168_69_10/0.95)]"
+                ? "bg-ring text-white "
                 : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
             )}
           >
@@ -357,7 +340,7 @@ function TabList(props: {
             <span className="min-w-0 flex-1">
               <span
                 className={cn(
-                  "block text-[10px] leading-tight font-semibold tracking-[0.12em] uppercase",
+                  "block text-xs leading-tight",
                   active ? "text-white/80" : "text-muted-foreground",
                 )}
               >

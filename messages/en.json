@@ -30,22 +30,15 @@
     "makePen": "Make a pen with this wood",
     "rackLabel": "Choose a wood",
     "workshopTitle": "From a block of wood to a pen, in one workshop",
-    "workshopText": "Vincent drills the block, mounts it on the lathe, then shapes it with a gouge until it becomes a pen. He then fits the tip, the clip and the mechanism you chose. The grain changes from one block to the next, so no two pens are the same.",
     "videoLabel": "Vincent drilling and turning a block of wood in his workshop",
     "playVideo": "Play the video",
     "pauseVideo": "Pause the video",
     "readyTitle": "Already made, ready to give",
     "readyText": "Pens, mechanical pencils and razors that only need an owner.",
     "readyLink": "See all items",
-    "kicker": "Handmade in Outaouais, Quebec",
-    "heroCtaPrimary": "Start with a wood",
-    "heroCtaSecondary": "See ready-made",
     "heroDrag": "Drag to turn the pen",
-    "heroScroll": "Scroll to explore",
     "previousWood": "Previous wood",
     "nextWood": "Next wood",
-    "viewWood": "Turn this wood",
-    "workshopKicker": "Inside the workshop",
     "step1Title": "Drill",
     "step1Text": "A square blank is cut, drilled through and glued onto the brass tube.",
     "step2Title": "Turn",
@@ -53,18 +46,8 @@
     "step3Title": "Assemble",
     "step3Text": "Sand, finish, then press the tip, clip and mechanism of your choice into place.",
     "stepsLabel": "The three steps of making a pen",
-    "readyKicker": "From the workbench",
-    "readyCount": "{count, plural, one {# piece available} other {# pieces available}}",
     "quote": "The grain changes from one block to the next. No two pens are the same.",
-    "quoteAuthor": "Vincent Legros, maker",
-    "titleAccent": "we turn the pen.",
-    "readyView": "See the piece",
-    "closingKicker": "Your turn to choose",
-    "closingTitle": "Your wood, your hardware, your pen.",
-    "closingText": "Pick a wood from the rack, then the finish that suits it. Every piece is turned by hand, to order.",
-    "closingCta": "Make my pen",
-    "videoPosterCaption": "Vincent’s workshop, in Outaouais",
-    "videoCaption": "Drill, turn, assemble — straight from the workshop"
+    "titleAccent": "we turn the pen."
   },
   "products": {
     "title": "Ready-made",
@@ -80,10 +63,7 @@
     "sort": "Sort by price",
     "priceDescending": "Highest price first",
     "priceAscending": "Lowest price first",
-    "kicker": "The collection",
-    "countLabel": "{count, plural, one {# piece} other {# pieces}}",
-    "handmade": "Turned and photographed in the workshop",
-    "handmadeBadge": "Handmade"
+    "countLabel": "{count, plural, one {# piece} other {# pieces}}"
   },
   "customOrder": {
     "title": "Make a pen",
@@ -99,17 +79,13 @@
     "noFilterResult": "No wood matches these filters.",
     "resetFilters": "Show all woods",
     "unavailable": "Custom orders are not available right now.",
-    "kicker": "Made to order",
-    "subtitle": "Pick a wood, choose the hardware and finish. We turn it just for you.",
     "resultCount": "{count, plural, one {# wood} other {# woods}}",
     "woodStep": "1. Choose the wood",
     "modelStep": "2. Choose the model",
-    "finishStep": "3. Choose the finish",
     "rotateHint": "Drag to inspect · double-click to reset",
     "total": "Total",
     "woodPlusHardware": "{wood} wood + {hardware} hardware",
     "summaryTitle": "Your pen",
-    "swipeHint": "Swipe to browse the woods",
     "onBench": "On the bench"
   },
   "filters": {
@@ -148,8 +124,6 @@
     "noAccount": "No account needed.",
     "summary": "Summary",
     "approximate": "Approximate. The price is {amount} CAD; the exact amount in your currency is shown at payment.",
-    "kicker": "Your selection",
-    "emptyKicker": "Nothing here yet",
     "itemsCount": "{count, plural, one {# item} other {# items}}",
     "freeShippingProgress": "Free shipping: {percent}%",
     "progressPercent": "{percent}%"
@@ -163,9 +137,6 @@
     "title": "Payment",
     "backToCart": "Back to cart",
     "keepBrowsing": "Back to home",
-    "kicker": "Secure checkout",
-    "thankYouKicker": "Order confirmed",
-    "errorKicker": "Payment interrupted",
     "verifying": "Verifying your payment",
     "loadingNote": "If an item is no longer available, you'll be sent back to your cart.",
     "securedBy": "Payment processed by Stripe",
@@ -180,8 +151,6 @@
     "noOrdersHint": "Your orders will show up here once you place one.",
     "placedOn": "Placed on {date}",
     "taxes": "Taxes",
-    "kicker": "Your account",
-    "noOrdersKicker": "Order history",
     "backToOrders": "All my orders",
     "intro": "Track your orders and find the details of every piece.",
     "quantityTimes": "{quantity} × {price}"
@@ -197,7 +166,6 @@
     "googleButton": "Continue with Google",
     "optional": "You don't need an account to place an order.",
     "error": "Sign-in failed. Please try again.",
-    "kicker": "Your account",
     "perks1": "Follow every order from the workshop to your door.",
     "perks2": "Find the woods and models you already picked."
   },
@@ -209,10 +177,7 @@
     "technicalIssuesDescription": "To report an error or a page that isn't working.",
     "copy": "Copy address",
     "copied": "Address copied",
-    "kicker": "Get in touch",
-    "subtitle": "A question about a pen, a wood or an order? We read every message.",
-    "writeTo": "Write to",
-    "closing": "Torn between two woods or two models? Write to us and we'll gladly help you choose."
+    "subtitle": "A question about a pen, a wood or an order? We read every message."
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -299,7 +264,6 @@
   "footer": {
     "madeIn": "Made by hand in Outaouais, Quebec.",
     "freeShipping": "Free shipping from {amount} or {count, plural, one {# item} other {# items}}.",
-    "ctaKicker": "Your turn",
     "ctaTitle": "A pen that exists only once.",
     "ctaText": "Choose among all the woods and models, and we turn it by hand in Outaouais.",
     "ctaButton": "Make my pen",
@@ -310,14 +274,12 @@
     "tagline": "Hand-turned wooden pens, made one at a time."
   },
   "notFound": {
-    "kicker": "Page not found",
     "title": "That shaving is no longer on the bench.",
     "text": "The page you are looking for does not exist or has moved.",
     "custom": "Make a pen",
     "home": "Back to home"
   },
   "errorPage": {
-    "kicker": "A snag on the lathe",
     "title": "Something got caught in the lathe.",
     "text": "An unexpected error occurred. Try again, or write to us if the problem persists.",
     "retry": "Try again",

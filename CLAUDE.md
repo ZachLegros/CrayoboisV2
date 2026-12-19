@@ -65,7 +65,7 @@ The home hero and the custom order bench show a Three.js pen stage (`components/
 
 The 3D models are written by hand in `components/three/kits.ts`: turned profiles, clips and metals of each hardware, in pixels of its cutout. `geometry.ts` builds them and `pen-scene.ts` lights them. The fountain pens, razors and coffee scoop have no model and use their photo. New hardware needs an entry in `KITS` to appear in 3D.
 
-Scroll reveals use `components/motion/Reveal.tsx` and respect `prefers-reduced-motion`; `app/globals.css` collapses animations for those users.
+Keep pages calm: no scroll reveals, no small labels above titles, and `LatheRings` only on the dark panels and empty states, never behind a pen. Product photos are square: do not crop them, or the pens are cut. `app/globals.css` collapses animations for visitors who prefer reduced motion.
 
 ### Pages and state
 

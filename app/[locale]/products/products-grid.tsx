@@ -3,7 +3,6 @@
 import type { Product } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { LuCheck } from "react-icons/lu";
 import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import ProductCard from "./product-card";
@@ -30,25 +29,17 @@ export default function ProductsGrid(props: { products: Product[] }) {
 
   return (
     <div className="shell pt-6 pb-20 lg:pt-10 lg:pb-28">
-      <PageHeader kicker={t("kicker")} title={t("title")} intro={t("intro")} />
+      <PageHeader title={t("title")} intro={t("intro")} />
 
       <div className="mt-8 flex flex-col gap-4 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between lg:mt-10">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span className="font-semibold text-foreground tabular-nums">
             {t("countLabel", { count: sorted.length })}
           </span>
-          <span
-            aria-hidden
-            className="hidden size-1 rounded-full bg-input sm:block"
-          />
-          <span>{t("handmade")}</span>
         </p>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <span
-            id="sort-label"
-            className="shrink-0 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
-          >
+          <span id="sort-label" className="shrink-0 text-sm text-muted-foreground">
             {t("sort")}
           </span>
           <div className="flex rounded-full border border-border/70 bg-card/85 p-1 shadow-[0_16px_32px_-28px_rgb(56_36_16/0.55)] sm:inline-flex">
@@ -67,13 +58,6 @@ export default function ProductsGrid(props: { products: Product[] }) {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {active && (
-                    <LuCheck
-                      aria-hidden
-                      className="hidden size-3.5 sm:block"
-                      strokeWidth={3}
-                    />
-                  )}
                   {t(key)}
                 </button>
               );

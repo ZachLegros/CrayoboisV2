@@ -127,7 +127,6 @@ export default function Checkout(props: { sessionId?: string }) {
     return (
       <Message
         tone="success"
-        kicker={t("thankYouKicker")}
         title={t("thankYou")}
         text={t("confirmationEmail")}
         icon={<LuCircleCheckBig className="size-9" strokeWidth={1.8} />}
@@ -149,7 +148,6 @@ export default function Checkout(props: { sessionId?: string }) {
     return (
       <Message
         tone="error"
-        kicker={t("errorKicker")}
         title={t("error")}
         text={t.rich("errorMessage", {
           contactLink: (chunks) => (
@@ -185,7 +183,6 @@ export default function Checkout(props: { sessionId?: string }) {
           <div className="flex size-16 items-center justify-center rounded-full border border-ring/25 bg-cream text-ring">
             <Spinner className="size-7" />
           </div>
-          <p className="kicker mt-6">{t("kicker")}</p>
           <p className="mt-2 font-display text-2xl leading-snug font-medium">
             {sessionId ? t("verifying") : t("creatingSession")}
           </p>
@@ -200,7 +197,6 @@ export default function Checkout(props: { sessionId?: string }) {
     <div className="shell py-10 lg:py-14">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="kicker">{t("kicker")}</p>
           <h1 className="font-display text-3xl font-medium tracking-[-0.02em] lg:text-4xl">
             {t("title")}
           </h1>
@@ -229,14 +225,13 @@ export default function Checkout(props: { sessionId?: string }) {
 }
 
 function Message(props: {
-  kicker: string;
   title: string;
   text: ReactNode;
   icon: ReactNode;
   tone: "success" | "error";
   children: ReactNode;
 }) {
-  const { kicker, title, text, icon, tone, children } = props;
+  const { title, text, icon, tone, children } = props;
   return (
     <div className="shell flex flex-auto items-center justify-center py-14 lg:py-24">
       <div className="panel relative isolate flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12 sm:py-16">
@@ -257,7 +252,6 @@ function Message(props: {
         >
           {icon}
         </div>
-        <p className="kicker mt-7">{kicker}</p>
         <h1 className="mt-3 max-w-lg font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.025em]">
           {title}
         </h1>

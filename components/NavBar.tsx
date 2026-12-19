@@ -21,7 +21,6 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const { user, fetchUser } = useUserStore();
   const t = useTranslations("nav");
-  const tHome = useTranslations("home");
 
   useEffect(() => {
     if (!user) fetchUser();
@@ -82,12 +81,7 @@ export default function NavBar() {
           <LuMenu className="size-5" />
         </Button>
       </div>
-      <MobileMenu
-        items={items}
-        isOpen={isMenuOpen}
-        onOpenChange={setIsMenuOpen}
-        brandLine={tHome("kicker")}
-      />
+      <MobileMenu items={items} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
     </header>
   );
 }
@@ -122,9 +116,8 @@ function MobileMenu(props: {
   items: NavItem[];
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  brandLine: string;
 }) {
-  const { items, isOpen, onOpenChange, brandLine } = props;
+  const { items, isOpen, onOpenChange } = props;
   const { user } = useUserStore();
   const logout = useLogout();
   const t = useTranslations("nav");
@@ -153,18 +146,15 @@ function MobileMenu(props: {
         <div className="flex h-10 items-center">
           <Logo />
         </div>
-        <p className="kicker -mt-4">{brandLine}</p>
+
         <ul className="flex flex-col gap-1">
-          {[...items, ...accountItems].map((item, i) => (
+          {[...items, ...accountItems].map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 onClick={close}
                 className="group flex items-baseline gap-4 rounded-2xl px-3 py-2.5 transition-colors hover:bg-card"
               >
-                <span className="w-6 font-display text-sm text-ring tabular-nums">
-                  0{i + 1}
-                </span>
                 <span className="font-display text-3xl font-medium tracking-[-0.02em]">
                   {item.title}
                 </span>

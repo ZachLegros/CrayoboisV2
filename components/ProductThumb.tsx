@@ -1,4 +1,3 @@
-import { LatheRings } from "@/components/LatheRings";
 import type { DbProduct } from "@/lib/productUtils";
 import { isCustomProductWithComponents, isProduct } from "@/lib/productUtils";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,6 @@ export default function ProductThumb(props: {
           boxStyle,
         )}
       >
-        <LatheRings className="absolute -right-10 -bottom-16 size-56 text-ring/25" />
         <Pen
           grain={getGrainUrl(material.image, "small")}
           hardware={hardware}

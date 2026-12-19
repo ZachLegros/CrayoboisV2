@@ -7,7 +7,6 @@ import { LuCheck, LuShoppingBag, LuZoomIn } from "react-icons/lu";
 import ExpandImage from "@/components/ExpandImage";
 import ImageWithLoading from "@/components/ImageWithLoading";
 import { useLocalPrice } from "@/components/LocalPrice";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
@@ -53,7 +52,7 @@ export default function ProductCard(props: { product: Product; index?: number })
             height={500}
             src={product.image}
             alt=""
-            className="aspect-[5/4] w-full [&>img]:transition-transform [&>img]:duration-700 [&>img]:ease-out [&>img]:group-hover:scale-[1.04]"
+            className="aspect-square w-full [&>img]:transition-transform [&>img]:duration-700 [&>img]:ease-out [&>img]:group-hover:scale-[1.04]"
           />
         </button>
         <span
@@ -66,12 +65,6 @@ export default function ProductCard(props: { product: Product; index?: number })
         >
           <LuZoomIn className="size-[18px]" />
         </span>
-        <Badge
-          variant="outline"
-          className="absolute bottom-3 left-3 border-border/70 bg-cream/90 font-semibold text-foreground backdrop-blur-sm"
-        >
-          {t("handmadeBadge")}
-        </Badge>
       </div>
 
       <div className="mt-4 flex flex-1 flex-col px-0.5 sm:px-1">

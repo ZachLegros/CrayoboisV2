@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { LuArrowRight, LuInbox, LuReceiptText } from "react-icons/lu";
 import { LatheRings } from "@/components/LatheRings";
-import Reveal from "@/components/motion/Reveal";
 import OrderStatusBadge from "@/components/OrderStatusBadge";
 import { PageHeader } from "@/components/PageHeader";
 import ProductThumb from "@/components/ProductThumb";
@@ -41,7 +40,6 @@ export default function OrdersPage() {
             <LuInbox className="size-3.5" />
           </span>
         </div>
-        <p className="kicker mt-8">{t("noOrdersKicker")}</p>
         <h1 className="mt-3 max-w-xl font-display text-[clamp(2.1rem,4.2vw,3.4rem)] leading-[1.05] font-medium tracking-[-0.025em]">
           {t("noOrders")}
         </h1>
@@ -64,12 +62,12 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader kicker={t("kicker")} title={t("title")} intro={t("intro")} />
+      <PageHeader title={t("title")} intro={t("intro")} />
       <ul className="mt-8 flex list-none flex-col gap-4 lg:mt-12">
-        {Object.values(orders).map((order, index) => {
+        {Object.values(orders).map((order) => {
           const products = getOrderProducts(order);
           return (
-            <Reveal as="li" key={order.id} delay={Math.min(index, 5) * 70} y={1.2}>
+            <li key={order.id}>
               <Link
                 href={`/orders/${order.id}`}
                 className="panel group flex flex-col gap-5 rounded-3xl p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-ring/45 hover:shadow-[0_24px_44px_-30px_rgb(56_36_16/0.55)] sm:p-5 md:flex-row md:items-center md:gap-6"
@@ -109,7 +107,7 @@ export default function OrdersPage() {
                   <LuArrowRight className="size-4" />
                 </span>
               </Link>
-            </Reveal>
+            </li>
           );
         })}
       </ul>

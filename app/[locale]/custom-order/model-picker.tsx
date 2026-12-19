@@ -41,7 +41,7 @@ export default function ModelPicker(props: {
             >
               <div
                 className={cn(
-                  "flex h-full flex-col rounded-[1.6rem] border bg-cream p-2.5 transition-[transform, box-shadow, border-color] duration-300 ease-out",
+                  "flex h-full flex-col rounded-[1.6rem] border bg-cream p-2.5 transition-[translate,box-shadow,border-color] duration-300 ease-out",
                   isSelected
                     ? "border-ring/50 shadow-[0_30px_50px_-34px_rgb(168_69_10/0.5)] ring-2 ring-ring"
                     : "border-border/70 hover:-translate-y-1 hover:border-border hover:shadow-[0_26px_46px_-34px_rgb(56_36_16/0.45)]",
@@ -84,7 +84,7 @@ export default function ModelPicker(props: {
                   </span>
                 </button>
                 <div className="mt-2 flex items-center gap-1.5 border-t border-border/60 px-1.5 pt-2">
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                  <span className="text-sm text-muted-foreground">
                     {t("finish")}
                   </span>
                   <FinishPicker

@@ -64,7 +64,6 @@ export default function LoginCard() {
 
         {/* Sign-in side, on cream */}
         <div className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:px-12">
-          <p className="kicker">{t("kicker")}</p>
           <h1 className="mt-3 font-display text-4xl leading-[1.05] font-medium tracking-[-0.025em] lg:text-5xl">
             {t("title")}
           </h1>

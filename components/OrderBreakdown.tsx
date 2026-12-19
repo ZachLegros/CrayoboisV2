@@ -92,7 +92,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
           </div>
 
           <div className="border-t border-border/70 bg-secondary/35 px-5 py-5 sm:px-7">
-            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <LuUserRound className="size-4 text-ring" />
               {t("generalInfo")}
             </h2>
@@ -105,7 +105,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
           </div>
 
           <div className="border-t border-border/70 px-5 py-5 sm:px-7">
-            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <LuMapPin className="size-4 text-ring" />
               {t("shippingAddress")}
             </h2>
