@@ -205,12 +205,14 @@ export default function WoodRack(props: {
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         className={cn(
-          "group/rack relative overflow-x-auto overscroll-x-contain outline-none select-none [--fade:12%] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade),#000_calc(100%-var(--fade)),transparent)] [scrollbar-width:none] sm:[--fade:28%] [&::-webkit-scrollbar]:hidden",
+          "group/rack relative overflow-x-auto overscroll-x-contain outline-none select-none [--fade:6%] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade),#000_calc(100%-var(--fade)),transparent)] [scrollbar-width:none] sm:[--fade:8%] [&::-webkit-scrollbar]:hidden",
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        {/* The side padding lets the first and last woods reach the middle */}
-        <div className="flex w-max gap-4 px-[calc(50vw-3.5rem)] pt-4 pb-6 lg:gap-5 lg:px-[calc(50vw-4rem)]">
+        {/* Narrow on purpose: the photos have little detail, and look blurry when the
+            grain is stretched over a wider sample.
+            The side padding lets the first and last woods reach the middle */}
+        <div className="flex w-max gap-3.5 px-[calc(50vw-2.5rem)] pt-4 pb-6">
           {woods.map((wood, i) => {
             const selected = i === index;
             return (
@@ -226,7 +228,7 @@ export default function WoodRack(props: {
                 aria-current={selected ? "true" : undefined}
                 onClick={() => choose(i)}
                 className={cn(
-                  "group/sample w-28 shrink-0 lg:w-32",
+                  "group/sample w-20 shrink-0",
                   dragging ? "cursor-grabbing" : "cursor-pointer",
                 )}
               >

@@ -2,7 +2,7 @@
 
 import type { Material } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
-import { type CSSProperties, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   LuArrowUpDown,
   LuCheck,
@@ -134,7 +134,7 @@ export default function WoodPicker(props: {
           </Button>
         </div>
       ) : (
-        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {woods.map((wood, index) => {
             const selected = wood.id === selectedId;
             return (
@@ -155,20 +155,14 @@ export default function WoodPicker(props: {
                   )}
                 >
                   <span className="relative block overflow-hidden rounded-[1.05rem] bg-muted">
+                    {/* The blank lies on its side and is kept low: the photos have
+                        little detail, and look blurry when the grain is stretched */}
                     <span
                       aria-hidden
-                      className="stave block h-24 w-full transition-transform duration-700 ease-out group-hover:scale-[1.06] sm:h-32 lg:h-36"
-                      style={
-                        {
-                          "--grain": `url(${getGrainUrl(wood.image, "small")})`,
-                        } as CSSProperties
-                      }
-                    >
-                      <span className="grain" />
-                    </span>
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.36)_0%,rgba(255,255,255,0.06)_22%,rgba(255,255,255,0)_40%,rgba(0,0,0,0.2)_100%)]"
+                      className="block h-20 w-full bg-[length:auto_100%] bg-center transition-transform duration-700 ease-out group-hover:scale-[1.06] sm:h-24"
+                      style={{
+                        backgroundImage: `url(${getGrainUrl(wood.image, "small")})`,
+                      }}
                     />
                     <span
                       aria-hidden

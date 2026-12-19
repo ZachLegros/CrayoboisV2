@@ -44,7 +44,7 @@ export default async function HomePage() {
   const hardware = pickRandom(featurePens(pens)) ?? hardwares.at(0);
   const woods = featureWoods(materials);
   // Away from the ends of the rack, which would leave half of it empty
-  const margin = Math.min(3, Math.floor((woods.length - 1) / 2));
+  const margin = Math.min(6, Math.floor((woods.length - 1) / 2));
   const initialIndex = Math.max(0, margin + randomIndex(woods.length - margin * 2));
 
   return (

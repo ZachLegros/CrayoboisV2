@@ -44,13 +44,13 @@ export default function Loading() {
             <Skeleton className="h-10 w-36 rounded-full" />
             <Skeleton className="h-10 w-36 rounded-full" />
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {[...Array(9).keys()].map((item) => (
               <div
                 key={item}
                 className="rounded-[1.4rem] border border-border/60 bg-card p-2"
               >
-                <Skeleton className="h-28 w-full rounded-[1.05rem] sm:h-32 lg:h-36" />
+                <Skeleton className="h-20 w-full rounded-[1.05rem] sm:h-24" />
                 <div className="space-y-2 px-1.5 pt-3 pb-2">
                   <Skeleton className="h-4 w-3/4 rounded-full" />
                   <div className="flex items-center justify-between gap-3">
