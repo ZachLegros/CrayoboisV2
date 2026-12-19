@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { sortByColor } from "@/lib/grain";
 import prisma from "@/lib/prisma";
+import { featurePens, featureWoods } from "./_home/featured";
 import Hero from "./_home/hero";
 import WorkshopVideo from "./_home/workshop-video";
 
@@ -42,19 +43,11 @@ export default async function HomePage() {
   const pens = hardwares.filter(
     (hardware) => findKit(hardware) && !/portemine/i.test(hardware.name),
   );
-  const hardware = pickRandom(pens) ?? hardwares.at(0);
+  const hardware = pickRandom(featurePens(pens)) ?? hardwares.at(0);
+  const woods = featureWoods(materials);
   // Away from the ends of the rack, which would leave half of it empty
-  const margin = Math.min(5, Math.floor((materials.length - 1) / 2));
-  const initialIndex = Math.max(
-    0,
-    margin + randomIndex(materials.length - margin * 2),
-  );
-
-  const marqueeItems = t("marquee")
-    .split("—")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const marquee = marqueeItems.length ? marqueeItems : [t("marquee")];
+  const margin = Math.min(3, Math.floor((woods.length - 1) / 2));
+  const initialIndex = Math.max(0, margin + randomIndex(woods.length - margin * 2));
 
   return (
     <>
@@ -62,7 +55,8 @@ export default async function HomePage() {
         <Hero
           hardware={hardware}
           initialIndex={initialIndex}
-          woods={materials.map(({ id, name, origin, price, image }) => ({
+          woodCount={materials.length}
+          woods={woods.map(({ id, name, origin, price, image }) => ({
             id,
             name,
             origin,
@@ -71,59 +65,6 @@ export default async function HomePage() {
           }))}
         />
       )}
-
-      {/* Marquee band */}
-      <section
-        aria-label={t("marqueeLabel")}
-        className="group/marquee relative overflow-hidden border-y border-walnut/60 bg-walnut py-4 text-walnut-foreground lg:py-5"
-      >
-        <div
-          aria-hidden
-          className="texture-grain pointer-events-none absolute inset-0 opacity-[0.13] mix-blend-overlay"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-walnut to-transparent lg:w-28"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-walnut to-transparent lg:w-28"
-        />
-        <div className="flex w-max animate-marquee items-center group-hover/marquee:[animation-play-state:paused] motion-reduce:animate-none">
-          {[0, 1].map((copy) => (
-            <div
-              key={copy}
-              aria-hidden={copy === 1 ? true : undefined}
-              className="flex shrink-0 items-center"
-            >
-              {[0, 1, 2].flatMap((rep) =>
-                marquee.map((item) => (
-                  <span
-                    key={`${rep}-${item}`}
-                    className="flex shrink-0 items-center"
-                  >
-                    <span className="px-5 font-display text-xl tracking-[-0.01em] text-walnut-foreground/95 italic lg:px-7 lg:text-2xl">
-                      {item}
-                    </span>
-                    <svg
-                      aria-hidden
-                      width="14"
-                      height="14"
-                      viewBox="0 0 14 14"
-                      className="shrink-0 text-amber"
-                    >
-                      <path
-                        d="M7 0l1.8 5.2L14 7l-5.2 1.8L7 14l-1.8-5.2L0 7l5.2-1.8z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                  </span>
-                )),
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* Workshop */}
       <section className="relative overflow-hidden py-20 lg:py-32">

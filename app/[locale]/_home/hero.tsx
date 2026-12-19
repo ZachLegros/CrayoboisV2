@@ -33,8 +33,10 @@ export default function Hero(props: {
   woods: Wood[];
   hardware: HeroHardware;
   initialIndex: number;
+  // In the whole catalog, not only the ones shown here
+  woodCount: number;
 }) {
-  const { woods, hardware, initialIndex } = props;
+  const { woods, hardware, initialIndex, woodCount } = props;
   const t = useTranslations("home");
   const locale = useLocale();
   const { format } = useLocalPrice();
@@ -98,7 +100,17 @@ export default function Hero(props: {
               className="hero-rise max-w-md text-lg leading-snug text-muted-foreground lg:text-xl"
               style={{ "--i": 3 } as React.CSSProperties}
             >
-              {t("intro", { count: woods.length })}
+              {t.rich("intro", {
+                count: woodCount,
+                all: (chunks) => (
+                  <Link
+                    href="/custom-order"
+                    className="text-foreground underline decoration-ring/50 underline-offset-4 hover:decoration-ring"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
           </div>
         </div>
