@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { after } from "next/server";
 import sharp from "sharp";
 import { GRAIN_VERSION } from "@/components/pen/grain";
 import {
@@ -297,6 +298,19 @@ export const getGrain = unstable_cache(
   ["grain", String(GRAIN_VERSION)],
   { revalidate: false },
 );
+
+// Makes the tiles of a new photo after the response, before a visitor asks for them
+export function prepareGrain(image: string) {
+  if (!image.startsWith("/api/images/")) return;
+  const id = getImageId(image);
+  after(async () => {
+    try {
+      await Promise.all([getGrain(id, "small"), getGrain(id, "full")]);
+    } catch (error) {
+      console.error("Error preparing wood grain", error);
+    }
+  });
+}
 
 // Position of a color on the rack: dark and neutral woods, then around the rainbow
 function getRank([r, g, b]: RGB) {

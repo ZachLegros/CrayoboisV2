@@ -2,6 +2,7 @@
 
 import type { Material } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
+import { prepareGrain } from "@/lib/grain";
 import prisma from "@/lib/prisma";
 import { uploadImage } from "../actions";
 
@@ -18,6 +19,7 @@ export async function updateMaterialInDb(id: string, data: Partial<Material>) {
       where: { id },
       data,
     });
+    if (data.image) prepareGrain(data.image);
     return true;
   }
   return false;
@@ -55,6 +57,7 @@ export async function addNewMaterial({
         image: url,
       },
     });
+    prepareGrain(url);
 
     return true;
   } catch (error) {
