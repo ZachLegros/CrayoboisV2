@@ -53,14 +53,16 @@ A `Product` is prefabricated and has limited stock. A `CustomProduct` is one `Ma
 Custom products have no photo: `components/pen/Pen.tsx` shows the photo of the hardware with its wood replaced by the grain of the chosen one. It is used by the home page, the custom order page, the cart and the orders.
 
 - The hardware cutouts are in `public/hardware`, named after `Hardware.name` and `Hardware.color`, with the outline of the wood in `components/pen/cutouts.json`. Hardware without a cutout, such as a new or renamed one, shows its plain photo instead.
-- `/api/images/[id]/grain` cuts a strip of grain out of a material's photo (`lib/grain.ts`). It expects a blank lying diagonally on a white background, like the existing photos. Any other cutout, such as the recycled wood logo, becomes plain light brown wood.
-- The strips are cached permanently: when changing how the grain is rendered, change the version in `components/pen/grain.ts`.
+- `/api/images/[id]/grain` makes a tile of grain from a material's photo (`lib/grain.ts`, pixel work in `lib/grain-tile.ts`). It flattens the two visible faces of the blank and joins them into a tile that wraps exactly once around a pen at real scale, then sharpens it and draws fine fibers, because the photos are soft. It expects a blank lying diagonally on a white background, like the existing photos. Any other cutout, such as the recycled wood logo, becomes plain light brown wood.
+- Use `getGrainUrl(image, "small")` for thumbnails. The tiles are cached permanently, by browsers and in the Next.js data cache: when changing how the grain is rendered, change `GRAIN_VERSION` in `components/pen/grain.ts`.
 
 ### Design
 
 Colors are tokens in `app/globals.css`. The site is light only (no dark mode, no `next-themes`, no `dark:` classes): one warm paper ground, cream cards, walnut ink, and cedar (`ring`) for accent, focus and links. `font-display` (Besley) is for titles and names, Hanken Grotesk for everything else. Use the `shell` utility for page width and the shared `panel`, `kicker`, `texture-grain` utilities for surfaces and labels.
 
-The home hero shows a Three.js pen stage (`components/three/PenStage.tsx`) that wraps the wood grain around the hardware cutouts in 3D, drag to turn. It is loaded lazily on the client and falls back to the SVG `Pen` when WebGL is unavailable, when motion is reduced, or in small cards (`mode="svg"`). Keep the `PenStage` props contract when editing it. All other pages use the PenStage for large previews and the SVG `Pen` for small ones.
+The home hero and the custom order bench show a Three.js pen stage (`components/three/PenStage.tsx`), drag to turn. It is loaded lazily on the client and falls back to the SVG `Pen` when WebGL is unavailable, when motion is reduced, in small cards (`mode="svg"`), or when the hardware has no 3D model. Keep the `PenStage` props contract when editing it.
+
+The 3D models are written by hand in `components/three/kits.ts`: turned profiles, clips and metals of each hardware, in pixels of its cutout. `geometry.ts` builds them and `pen-scene.ts` lights them. The fountain pens, razors and coffee scoop have no model and use their photo. New hardware needs an entry in `KITS` to appear in 3D.
 
 Scroll reveals use `components/motion/Reveal.tsx` and respect `prefers-reduced-motion`; `app/globals.css` collapses animations for those users.
 

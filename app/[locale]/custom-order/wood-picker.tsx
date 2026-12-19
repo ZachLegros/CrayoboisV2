@@ -158,7 +158,7 @@ export default function WoodPicker(props: {
                       className="stave block h-24 w-full transition-transform duration-700 ease-out group-hover:scale-[1.06] sm:h-32 lg:h-36"
                       style={
                         {
-                          "--grain": `url(${getGrainUrl(wood.image)})`,
+                          "--grain": `url(${getGrainUrl(wood.image, "small")})`,
                         } as CSSProperties
                       }
                     >

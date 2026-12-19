@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { findCutout } from "@/components/pen/cutouts";
 import Pen from "@/components/pen/Pen";
 import {
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 export type PenHardware = { name: string; color: string; image: string };
 
 export type PenStageProps = {
-  // Strip of wood grain, see getGrainUrl
+  // Tile of wood grain, see getGrainUrl
   grain: string;
   hardware: PenHardware;
   // Change to replay the "turning" animation (e.g. when the wood changes)
@@ -43,7 +44,7 @@ const KEY_STEP = (Math.PI * 2) / 9;
 /**
  * Shows the pen with the chosen wood grain in place of the hardware's wood.
  * Uses a WebGL scene when available; otherwise (SSR, no JS, no WebGL, reduced
- * motion, small stages, kits without a single-row cutout) falls back to the
+ * motion, small stages, kits without a 3D model) falls back to the
  * SVG pen built from the same photos.
  */
 export default function PenStage(props: PenStageProps) {
@@ -57,6 +58,9 @@ export default function PenStage(props: PenStageProps) {
     className,
     label,
   } = props;
+  // Before the thumbnails of the other woods
+  if (mode !== "svg") preload(grain, { as: "image", fetchPriority: "high" });
+
   const t = useTranslations("customOrder");
   const fallbackHint = t("rotateHint");
 
@@ -68,7 +72,7 @@ export default function PenStage(props: PenStageProps) {
 
   // liveCapable: WebGL is allowed for this stage right now.
   // svgOnly: stick to SVG (mode="svg", reduced motion, small stage, kit without
-  // a single-row cutout, or a runtime failure).
+  // a 3D model, or a runtime failure).
   const [liveCapable, setLiveCapable] = useState(false);
   const [svgOnly, setSvgOnly] = useState(false);
   const [webgl, setWebgl] = useState(false); // first frame painted

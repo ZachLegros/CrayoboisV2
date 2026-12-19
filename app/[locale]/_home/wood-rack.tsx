@@ -421,7 +421,9 @@ export default function WoodRack(props: {
                       : "shadow-[0_10px_18px_-14px_rgb(56_36_16/0.6)] ring-1 ring-black/10 ring-inset hover:-translate-y-0.5",
                   )}
                   style={
-                    { "--grain": `url(${getGrainUrl(wood.image)})` } as CSSProperties
+                    {
+                      "--grain": `url(${getGrainUrl(wood.image, "small")})`,
+                    } as CSSProperties
                   }
                 >
                   <span className="grain" />

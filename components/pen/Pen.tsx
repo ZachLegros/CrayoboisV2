@@ -8,45 +8,35 @@ const WIDTH = 1400;
 const HEIGHT = 240;
 const MAX_HEIGHT = 212;
 
-const GRAIN_HEIGHT = 144;
-const GRAIN_LENGTH = 830;
+// The tile goes around the pen once, and repeats from top to bottom (lib/grain.ts)
+const GRAIN_HEIGHT = 380;
+const GRAIN_LENGTH = (GRAIN_HEIGHT * 960) / 288;
 
-// The same strip stacked three times, every other one mirrored, so that it can
-// scroll around the barrel without a visible seam
+// The tile stacked twice, so that it can scroll around the barrel once
 function Grain(props: {
   href: string;
+  center: number;
   barrel: Cutout["wood"][number];
-  flip?: boolean;
 }) {
-  const { href, barrel, flip } = props;
-  const width = Math.max(barrel.width, GRAIN_LENGTH);
-  const centerX = barrel.x + barrel.width / 2;
-  const top = barrel.y + barrel.height / 2 - GRAIN_HEIGHT / 2;
-  return (
-    <g transform={flip ? `translate(${2 * centerX} 0) scale(-1 1)` : undefined}>
-      {[0, 1, 2].map((row) => (
-        <image
-          key={row}
-          href={href}
-          x={centerX - width / 2}
-          y={0}
-          width={width}
-          height={GRAIN_HEIGHT + 0.5}
-          preserveAspectRatio="none"
-          transform={
-            row === 1
-              ? `translate(0 ${top + 2 * GRAIN_HEIGHT}) scale(1 -1)`
-              : `translate(0 ${top + row * GRAIN_HEIGHT})`
-          }
-        />
-      ))}
-    </g>
-  );
+  const { href, center, barrel } = props;
+  // A quarter of the tile is the middle of one face of the blank
+  const top = barrel.y + barrel.height / 2 - GRAIN_HEIGHT / 4;
+  return [0, 1].map((row) => (
+    <image
+      key={row}
+      href={href}
+      x={center - GRAIN_LENGTH / 2}
+      y={top + row * GRAIN_HEIGHT}
+      width={GRAIN_LENGTH}
+      height={GRAIN_HEIGHT + 0.5}
+      preserveAspectRatio="none"
+    />
+  ));
 }
 
 // The photo of the hardware, with the chosen wood in place of the original one
 export default function Pen(props: {
-  // Strip of wood grain, see getGrainUrl
+  // Tile of wood grain, see getGrainUrl
   grain: string;
   hardware: { name: string; color: string; image: string };
   // Describes the pen. Leave it out when the text next to it already does.
@@ -114,7 +104,7 @@ export default function Pen(props: {
               <g key={barrel.outline} clipPath={`url(#${id}-wood-${i})`}>
                 {/* A new key replays the spin when the wood changes */}
                 <g key={grain} className="pen-grain">
-                  <Grain href={grain} barrel={barrel} flip={i % 2 === 1} />
+                  <Grain href={grain} center={cutout.width / 2} barrel={barrel} />
                 </g>
               </g>
             ))}

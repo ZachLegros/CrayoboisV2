@@ -390,8 +390,8 @@
 }
 
 /*
-  Turning a pen. One turn of the barrel is 288 units: two strips of grain, one of
-  them mirrored (see components/pen/Pen.tsx).
+  Turning a pen. One turn of the barrel is 380 units: the height of the grain tile
+  (see components/pen/Pen.tsx).
 */
 .pen-grain {
   animation: pen-turn 0.8s cubic-bezier(0.15, 0.7, 0.2, 1);
@@ -399,7 +399,7 @@
 
 @keyframes pen-turn {
   from {
-    transform: translateY(-288px);
+    transform: translateY(-380px);
   }
 }
 

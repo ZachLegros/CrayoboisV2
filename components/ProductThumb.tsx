@@ -28,7 +28,7 @@ export default function ProductThumb(props: {
       >
         <LatheRings className="absolute -right-10 -bottom-16 size-56 text-ring/25" />
         <Pen
-          grain={getGrainUrl(material.image)}
+          grain={getGrainUrl(material.image, "small")}
           hardware={hardware}
           className="relative z-10 w-[96%] shrink-0 -rotate-[28deg] drop-shadow-[0_14px_12px_rgb(56_36_16/0.25)]"
         />

@@ -9,7 +9,7 @@ export type Cutout = {
   wood: { x: number; y: number; width: number; height: number; outline: string }[];
 };
 
-const slugify = (text: string) =>
+export const slugify = (text: string) =>
   text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
