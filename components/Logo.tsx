@@ -3,33 +3,6 @@
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-// Small lathe-turning emblem beside the wordmark
-function Emblem(props: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className={props.className}
-      fill="none"
-    >
-      <circle cx="16" cy="16" r="13.5" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M16 5.5c5.8 0 10.5 4.7 10.5 10.5S21.8 26.5 16 26.5 5.5 21.8 5.5 16"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 10.5c3 0 5.5 2.5 5.5 5.5s-2.5 5.5-5.5 5.5-5.5-2.5-5.5-5.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <circle cx="16" cy="16" r="1.8" fill="currentColor" />
-    </svg>
-  );
-}
-
 export default function Logo(props: { className?: string }) {
   const { className } = props;
   return (
@@ -37,11 +10,10 @@ export default function Logo(props: { className?: string }) {
       href="/"
       aria-label="Crayobois"
       className={cn(
-        "group inline-flex items-center gap-2.5 transition-opacity hover:opacity-85",
+        "inline-flex items-center transition-opacity hover:opacity-85",
         className,
       )}
     >
-      <Emblem className="size-8 shrink-0 text-ring transition-transform duration-700 group-hover:rotate-180" />
       <SvgLogo className="h-auto w-[104px] text-foreground" />
     </Link>
   );
