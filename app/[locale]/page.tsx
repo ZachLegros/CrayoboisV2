@@ -1,126 +1,88 @@
-"use client";
+export const dynamic = "force-dynamic";
 
-import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { FaChevronRight } from "react-icons/fa";
-import ImageWithLoading from "@/components/ImageWithLoading";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { getTranslations } from "next-intl/server";
+import LocalPrice from "@/components/LocalPrice";
 import { Button } from "@/components/ui/button";
-import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
-import { useRouter } from "@/i18n/navigation";
-import { useMediaQuery } from "@/lib/hooks";
-import { gtSm } from "@/lib/mediaQueries";
-import { getProductImages } from "./actions";
+import { Link } from "@/i18n/navigation";
+import { sortByColor } from "@/lib/grain";
+import prisma from "@/lib/prisma";
+import Hero from "./_home/hero";
+import WorkshopVideo from "./_home/workshop-video";
 
-export default function Index() {
-  const router = useRouter();
-  const isNotMobile = useMediaQuery(gtSm);
-  const [productImages, setProductImages] = useState<string[]>([]);
-  const t = useTranslations("home");
-
-  useEffect(() => {
-    const getImages = async () => {
-      const images = await getProductImages();
-      setProductImages(images);
-    };
-    getImages();
-  }, []);
+export default async function HomePage() {
+  const [materials, products, t] = await Promise.all([
+    prisma.material.findMany({ where: { enabled: true } }).then(sortByColor),
+    prisma.product.findMany({
+      where: { quantity: { gt: 0 } },
+      orderBy: { price: "desc" },
+      take: 4,
+    }),
+    getTranslations("home"),
+  ]);
 
   return (
-    <div className="animate-in w-full h-full flex flex-col gap-10 md:gap-15 lg:gap-20 items-center">
-      <AspectRatio
-        ratio={isNotMobile ? 16 / 9 : 1}
-        className="relative text-white rounded-lg md:rounded-2xl overflow-hidden max-h-[693px]"
-      >
-        <div className="flex flex-col w-full h-full items-center justify-center absolute z-20 bg-black/50 gap-4 md:gap-8 p-5">
-          <h1 className="text-2xl md:text-4xl lg:text-6xl font-black drop-shadow-2xl text-center">
-            {t("hero")}
-          </h1>
-          <Button
-            size={isNotMobile ? "lg" : "default"}
-            className="flex items-center gap-1"
-            onClick={() => router.push("/custom-order")}
-          >
-            {t("createYourPen")}
-            <FaChevronRight />
-          </Button>
-        </div>
-        <div className="h-full absolute z-10">
-          <video className="h-full object-cover" autoPlay loop muted>
-            <source
-              src="https://crayobois.s3.amazonaws.com/crayobois.mp4"
-              type="video/mp4"
-              className="scale-105 tranlate-y-5"
-            />
-          </video>
-        </div>
-      </AspectRatio>
-      <div className="grid grid-cols-1 md:grid-cols-2 w-full rounded-lg md:rounded-2xl gap-5">
-        <div className="flex flex-col gap-3">
-          <h3 className="inline-flex items-center text-lg sm:text-xl md:text-2xl font-bold h-9">
-            {t("ourProducts")}
-          </h3>
-          <p className="text-lg p-0 md:pr-5">
-            {t.rich("ourProductsDescription", {
-              bold: (chunks) => <b>{chunks}</b>,
-            })}
+    <>
+      <Hero
+        woods={materials.map(({ id, name, origin, price, image }) => ({
+          id,
+          name,
+          origin,
+          price,
+          image,
+        }))}
+      />
+
+      <section className="shell grid items-center gap-8 py-20 lg:grid-cols-12 lg:gap-14 lg:py-32">
+        <WorkshopVideo className="lg:col-span-7" />
+        <div className="lg:col-span-5">
+          <h2 className="font-display text-3xl font-medium leading-tight lg:text-4xl">
+            {t("workshopTitle")}
+          </h2>
+          <p className="mt-5 max-w-prose text-lg leading-relaxed">
+            {t("workshopText")}
           </p>
-          <Button className="w-max mt-4" onClick={() => router.push("/products")}>
-            {t("exploreProducts")}
-          </Button>
         </div>
-        <Carousel plugins={[Autoplay({ delay: 2000 })]} className="w-full">
-          <CarouselContent className="-ml-1">
-            {productImages.map((image) => (
-              <CarouselItem key={image} className="pl-1 basis-1/2 lg:basis-1/3">
-                <ImageWithLoading
-                  src={image}
-                  width={200}
-                  height={200}
-                  alt="produit"
-                  className="rounded-md"
-                  quality={60}
-                />
-              </CarouselItem>
+      </section>
+
+      {products.length > 0 && (
+        <section className="shell pb-20 lg:pb-32">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <div>
+              <h2 className="font-display text-3xl font-medium leading-tight lg:text-4xl">
+                {t("readyTitle")}
+              </h2>
+              <p className="mt-3 max-w-prose text-lg">{t("readyText")}</p>
+            </div>
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/products">{t("readyLink")}</Link>
+            </Button>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+            {products.map((product) => (
+              <li key={product.id}>
+                <Link href="/products" className="group block">
+                  <Image
+                    src={product.image}
+                    alt=""
+                    width={500}
+                    height={500}
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    quality={80}
+                    className="aspect-[4/5] w-full rounded-sm object-cover"
+                  />
+                  <span className="mt-3 block font-semibold decoration-ring decoration-2 underline-offset-4 group-hover:underline">
+                    {product.name}
+                  </span>
+                  <span className="text-muted-foreground">
+                    <LocalPrice amount={product.price} />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </CarouselContent>
-        </Carousel>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 w-full rounded-lg md:rounded-2xl gap-5">
-        <div className="flex flex-col h-max gap-3">
-          <h3 className="inline-flex items-center text-lg sm:text-xl md:text-2xl font-bold h-9">
-            {t("handmadeInQuebec")}{" "}
-            <Image
-              src="/quebec.jpg"
-              width={50}
-              height={30.3}
-              alt="quebec"
-              className="inline-flex w-9 md:w-12 h-max object-contain rounded-sm mx-3 shadow-md"
-            />
-          </h3>
-          <p className="text-lg p-0 md:pr-5">
-            {t.rich("handmadeDescription", {
-              bold: (chunks) => <b>{chunks}</b>,
-            })}
-          </p>
-          <Button
-            className="w-max mt-4"
-            onClick={() => router.push("/custom-order")}
-          >
-            {t("createYourPen")}
-          </Button>
-        </div>
-        <Image
-          src="/DSC01677.jpg"
-          width={542}
-          height={363}
-          alt="image de menuisier"
-          className="w-full rounded-md"
-          loading="eager"
-        />
-      </div>
-    </div>
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

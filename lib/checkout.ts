@@ -119,7 +119,8 @@ export async function reserveCheckout(params: {
         expires_at: expiresAt,
         user_id: userId,
         amount: breakdown.total,
-        tax: getTax(breakdown),
+        // No taxes are charged; older orders have some
+        tax: 0,
         shipping: breakdown.shipping,
         products,
         custom_products: customProducts,
@@ -127,8 +128,6 @@ export async function reserveCheckout(params: {
     });
   });
 }
-
-const getTax = ({ tps, tvq }: PriceBreakdown) => Math.round((tps + tvq) * 100) / 100;
 
 // Put reserved products back in stock. Safe to call more than once.
 export async function releaseCheckout(sid: string) {

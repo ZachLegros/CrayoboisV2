@@ -6,33 +6,12 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "rounded-xl border bg-card text-card-foreground shadow-md",
-        className,
-      )}
+      className={cn("rounded-2xl bg-card text-card-foreground", className)}
       {...props}
     />
   ),
 );
 Card.displayName = "Card";
-
-const CardInteractive = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      `rounded-xl border bg-card text-card-foreground shadow cursor-pointer
-        hover:shadow-lg hover:translate-y-[-2px] transition-[shadow,transform,background]
-        dark:hover:bg-slate-700 active:scale-[0.98] active:shadow-none hover:active:translate-y-0
-        `,
-      className,
-    )}
-    {...props}
-  />
-));
-CardInteractive.displayName = "CardInteractive";
 
 const CardHeader = React.forwardRef<
   HTMLDivElement,
@@ -90,12 +69,4 @@ const CardFooter = React.forwardRef<
 ));
 CardFooter.displayName = "CardFooter";
 
-export {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardInteractive,
-  CardTitle,
-};
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };

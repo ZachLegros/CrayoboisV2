@@ -3,15 +3,11 @@
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { FaExclamationCircle } from "react-icons/fa";
-import { FaCircleCheck } from "react-icons/fa6";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/use-toast";
 import { Link, useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { useCartStore } from "../cart/store";
 
 const stripePromise = loadStripe(
@@ -38,9 +34,6 @@ export default function Checkout(props: { sessionId?: string }) {
   const [error, setError] = useState(false);
   const t = useTranslations("checkout");
   const tToast = useTranslations("toast");
-
-  const containerStyle =
-    "animate-in flex flex-col w-full h-full justify-center items-center gap-2";
 
   useEffect(() => {
     const handleErrors = (error: string) => {
@@ -119,64 +112,66 @@ export default function Checkout(props: { sessionId?: string }) {
     };
   }, []);
 
-  return (
-    <Card
-      id="checkout"
-      className={`animate-in flex justify-center items-center flex-auto relative ${
-        clientSecret ? "p-3 bg-white border-none shadow-md" : "p-5"
-      }`}
-    >
-      <div className={containerStyle}>
-        {sessionId ? (
-          success ? (
-            <div className={cn(containerStyle, "p-0 gap-2")}>
-              <p className="text-xl md:text-2xl font-semibold text-center">
-                {t("thankYou")}
-              </p>
-              <p className="text-lg md:text-xl text-foreground/60 font-semibold text-center">
-                {t("confirmationEmail")}
-              </p>
-              <FaCircleCheck className="text-6xl text-green-500 mt-4" />
-            </div>
-          ) : error ? (
-            <div className={cn(containerStyle, "p-0 gap-2")}>
-              <p className="text-xl md:text-2xl font-semibold text-center">
-                {t("error")}
-              </p>
-              <p className="text-lg md:text-xl text-foreground/60 font-semibold text-center">
-                {t.rich("errorMessage", {
-                  contactLink: (chunks) => (
-                    <Button
-                      variant="link"
-                      className="text-lg md:text-xl font-semibold p-0 underline"
-                      asChild
-                    >
-                      <Link href="/contact">{chunks}</Link>
-                    </Button>
-                  ),
-                })}
-              </p>
-              <FaExclamationCircle className="text-6xl text-primary mt-4" />
-            </div>
-          ) : (
-            <Spinner className="text-primary size-10" />
-          )
-        ) : clientSecret ? (
-          <EmbeddedCheckoutProvider
-            stripe={stripePromise}
-            options={{ clientSecret }}
-          >
-            <EmbeddedCheckout className="animate-in rounded-lg overflow-hidden w-full" />
-          </EmbeddedCheckoutProvider>
-        ) : (
-          <div className={cn(containerStyle, "p-0 gap-4")}>
-            <p className="text-xl md:text-2xl font-semibold text-center">
-              {t("creatingSession")}
-            </p>
-            <Spinner className="text-primary size-10" />
-          </div>
-        )}
+  if (success)
+    return (
+      <Message title={t("thankYou")} text={t("confirmationEmail")}>
+        <Button size="lg" asChild>
+          <Link href="/">{t("keepBrowsing")}</Link>
+        </Button>
+      </Message>
+    );
+
+  if (error)
+    return (
+      <Message
+        title={t("error")}
+        text={t.rich("errorMessage", {
+          contactLink: (chunks) => (
+            <Link
+              href="/contact"
+              className="underline decoration-ring decoration-2 underline-offset-4"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
+      >
+        <Button size="lg" asChild>
+          <Link href="/cart">{t("backToCart")}</Link>
+        </Button>
+      </Message>
+    );
+
+  if (sessionId || !clientSecret)
+    return (
+      <div className="shell flex flex-auto flex-col items-center justify-center gap-5 py-20">
+        <Spinner className="size-10" />
+        {!sessionId && <p className="text-lg">{t("creatingSession")}</p>}
       </div>
-    </Card>
+    );
+
+  return (
+    <div className="shell py-8">
+      <h1 className="sr-only">{t("title")}</h1>
+      {/* Stripe's form is always light */}
+      <div id="checkout" className="overflow-hidden rounded-2xl bg-white p-3">
+        <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+          <EmbeddedCheckout />
+        </EmbeddedCheckoutProvider>
+      </div>
+    </div>
+  );
+}
+
+function Message(props: { title: string; text: ReactNode; children: ReactNode }) {
+  const { title, text, children } = props;
+  return (
+    <div className="shell py-12 lg:py-20">
+      <h1 className="max-w-3xl font-display text-4xl font-medium lg:text-5xl">
+        {title}
+      </h1>
+      <p className="mt-4 max-w-prose text-lg">{text}</p>
+      <div className="mt-8">{children}</div>
+    </div>
   );
 }

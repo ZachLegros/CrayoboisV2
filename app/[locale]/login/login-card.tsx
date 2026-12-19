@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginCard() {
@@ -28,24 +28,25 @@ export default function LoginCard() {
   };
 
   return (
-    <Card className="animate-in p-5 dark:bg-background border w-[400px] flex flex-col gap-6">
-      <div>
-        <h3 className="font-semibold text-2xl text-center mb-3">{t("title")}</h3>
-        <p>{t("description")}</p>
-      </div>
-      <Button
-        onClick={signIn}
-        isLoading={isLoading}
-        disabled={isLoading}
-        className="w-full font-medium"
-      >
-        <FaGoogle className="mr-2" />
+    <div className="shell py-12 lg:py-20">
+      <h1 className="font-display text-4xl font-medium tracking-[-0.02em] lg:text-6xl">
+        {t("title")}
+      </h1>
+      <p className="mt-4 max-w-prose text-lg">{t("description")}</p>
+      <Button size="lg" className="mt-8" onClick={signIn} disabled={isLoading}>
+        {isLoading ? (
+          <Spinner className="mr-3 size-5" />
+        ) : (
+          <FaGoogle className="mr-3" />
+        )}
         {t("googleButton")}
       </Button>
-      <p className="text-sm text-center text-foreground/60">{t("optional")}</p>
       {hasError && (
-        <p className="text-sm text-center font-medium text-red-500">{t("error")}</p>
+        <p role="alert" className="mt-4 font-semibold text-destructive">
+          {t("error")}
+        </p>
       )}
-    </Card>
+      <p className="mt-6 text-muted-foreground">{t("optional")}</p>
+    </div>
   );
 }

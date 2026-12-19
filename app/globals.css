@@ -2,15 +2,17 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Laptops: leave room for the list under the sticky bench */
+@custom-variant short (@media (height < 52rem));
 
-@utility container {
+/* Page width and side margins. Sections that go edge to edge do not use it. */
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
   margin-inline: auto;
-  padding-inline: 2rem;
-  @media (width >= --theme(--breakpoint-xs)) {
-    max-width: none;
-  }
-  @media (width >= 1400px) {
-    max-width: 1400px;
+  padding-inline: 1.25rem;
+  @media (width >= 1024px) {
+    padding-inline: 2.5rem;
   }
 }
 
@@ -26,44 +28,42 @@
   --text-2xs: 0.625rem;
   --text-3xs: 0.5rem;
 
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-background-content: hsl(var(--background-content));
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 
-  --color-primary-faded: hsl(var(--primary-faded));
-  --color-primary-faded-foreground: hsl(var(--primary-faded-foreground));
+  --color-primary-faded: var(--primary-faded);
+  --color-primary-faded-foreground: var(--primary-faded-foreground);
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
 
-  --color-destructive-faded: hsl(var(--destructive-faded));
-  --color-destructive-faded-foreground: hsl(var(--destructive-faded-foreground));
+  --color-destructive-faded: var(--destructive-faded);
+  --color-destructive-faded-foreground: var(--destructive-faded-foreground);
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
 
-  --color-brand: hsl(var(--brand));
-  --color-brand-foreground: hsl(var(--brand-foreground));
+  --color-success: var(--success);
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-  --color-skeleton: hsl(var(--skeleton));
+  --color-skeleton: var(--skeleton);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -72,16 +72,12 @@
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
 
-  --grid-template-columns-cart-item: 75px auto 72px;
-  --grid-template-columns-cart-item-md: 150px auto 125px 125px;
-  --grid-template-columns-component-card-lg: 150px auto;
-  --grid-template-columns-component-card-md: 125px auto;
-  --grid-template-columns-component-card-sm: 100px auto;
   --grid-template-columns-admin-panel: 200px auto;
 
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    var(--font-hanken), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: var(--font-besley), ui-serif, Georgia, serif;
 
   @keyframes accordion-down {
     from {
@@ -119,96 +115,123 @@
   }
 }
 
+/*
+  The woods bring the color, so everything around them stays quiet: the grey-green
+  enamel of old lathes, and the slate and orange of the logo.
+*/
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --background-content: 190 50% 97%;
+    --background: #dde4df;
+    --foreground: #1d2b31;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: #ecf1ed;
+    --card-foreground: #1d2b31;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: #f4f7f5;
+    --popover-foreground: #1d2b31;
 
-    --primary: 20.67 100% 35.29%;
-    --primary-foreground: 210 40% 98%;
+    --primary: #1d2b31;
+    --primary-foreground: #f1f5f2;
 
-    --primary-faded: 25 100% 90%;
-    --primary-faded-foreground: 25 100% 40%;
+    --primary-faded: #f3d9b4;
+    --primary-faded-foreground: #6b2c05;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: #cdd7d1;
+    --secondary-foreground: #1d2b31;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: #cdd7d1;
+    --muted-foreground: #4b5d62;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Selection, focus and links */
+    --accent: #cdd7d1;
+    --accent-foreground: #1d2b31;
+    --ring: #b54a08;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: #a82a1c;
+    --destructive-foreground: #ffffff;
 
-    --destructive-faded: 0 84.2% 90%;
-    --destructive-faded-foreground: 0 84.2% 60.2%;
+    --destructive-faded: #f2d5cf;
+    --destructive-faded-foreground: #8a2115;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --success: #256b4a;
 
-    --radius: 0.5rem;
+    --border: #b9c6bf;
+    --input: #93a49c;
 
-    --skeleton: 222.2 47.4% 11.2%;
+    --radius: 0.75rem;
+
+    --skeleton: #1d2b31;
+    color-scheme: light;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --background-content: 222.2 84% 4.9%;
+    --background: #1a262b;
+    --foreground: #e3eae6;
 
-    --card: 217.2 32.6% 17.5%;
-    --card-foreground: 210 40% 98%;
+    --card: #223138;
+    --card-foreground: #e3eae6;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: #283a41;
+    --popover-foreground: #e3eae6;
 
-    --primary: 20.67 100% 35.29%;
-    --primary-foreground: 210 40% 98%;
+    --primary: #e3eae6;
+    --primary-foreground: #1a262b;
 
-    --primary-faded: 20.67 100% 15.29%;
-    --primary-faded-foreground: 25 80% 90%;
+    --primary-faded: #573009;
+    --primary-faded-foreground: #f8d9ad;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: #2f434b;
+    --secondary-foreground: #e3eae6;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: #2f434b;
+    --muted-foreground: #a5b6b5;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: #2f434b;
+    --accent-foreground: #e3eae6;
+    --ring: #eb9a3c;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: #c4402f;
+    --destructive-foreground: #ffffff;
 
-    --destructive-faded: 0 62.8% 10%;
-    --destructive-faded-foreground: 0 80% 90%;
+    --destructive-faded: #4d211b;
+    --destructive-faded-foreground: #f6c9c1;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --success: #7cc7a0;
 
-    --skeleton: 210 40% 98%;
+    --border: #35484f;
+    --input: #5b7077;
+
+    --skeleton: #e3eae6;
+    color-scheme: dark;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-    scrollbar-color: hsl(var(--input)) hsl(var(--background));
+    scrollbar-color: var(--input) transparent;
   }
-}
 
-@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--primary-faded);
+    color: var(--primary-faded-foreground);
+  }
+
   /* Tailwind 4 no longer does this */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -216,21 +239,109 @@
   }
 }
 
-.animate-in {
-  animation: animateIn 0.3s ease 0.15s both;
+@layer components {
+  /* A wood blank lying flat: set --grain to a url() */
+  .grain {
+    background-image: var(--grain);
+    background-size: 100% 100%;
+    background-color: var(--muted);
+  }
+
+  /* The same blank standing up in the rack */
+  .stave {
+    container-type: size;
+    position: relative;
+    overflow: hidden;
+  }
+  .stave > .grain {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100cqh;
+    height: 100cqw;
+    /* Keep the grain's proportions while the stave widens */
+    background-size: 100% max(100%, 4rem);
+    background-position: center;
+    transform-origin: 0 0;
+    transform: translateX(100cqw) rotate(90deg);
+  }
 }
 
-@keyframes animateIn {
+/*
+  Turning a pen. One turn of the barrel is 192 units: two strips of grain, one of
+  them mirrored (see components/pen/Pen.tsx).
+*/
+.pen-grain {
+  animation: pen-turn 0.8s cubic-bezier(0.15, 0.7, 0.2, 1);
+}
+
+.pen-turned {
+  .pen-grain {
+    animation:
+      pen-spin 0.22s linear 7,
+      pen-spin 0.9s cubic-bezier(0.2, 0.6, 0.2, 1) 1.54s;
+  }
+  .pen-cut {
+    animation: pen-cut 1.5s cubic-bezier(0.5, 0, 0.4, 1) 0.25s both;
+  }
+  .pen-uncut {
+    animation: pen-uncut 1.5s cubic-bezier(0.5, 0, 0.4, 1) 0.25s both;
+  }
+  .pen-front {
+    animation: pen-fit-front 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.65s both;
+  }
+  .pen-back {
+    animation: pen-fit-back 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.75s both;
+  }
+}
+
+@keyframes pen-turn {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(-192px);
+  }
+}
+/* The strip only covers one turn, so each turn starts over where the last ended */
+@keyframes pen-spin {
+  from {
+    transform: translateY(-192px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
-
-.ReactCollapse--collapse {
-  transition: height 300ms;
+@keyframes pen-cut {
+  from {
+    transform: translateX(-1000px);
+  }
 }
+@keyframes pen-uncut {
+  to {
+    transform: translateX(1000px);
+  }
+}
+@keyframes pen-fit-front {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}
+@keyframes pen-fit-back {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: must win over every animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: must win over every animation */

@@ -8,9 +8,9 @@ export default async function Layout(props: { children: ReactNode }) {
   await requireAdmin();
 
   return (
-    <div className="flex-auto bg-background grid shadow-lg md:border rounded-xl grid-cols-1 md:grid-cols-admin-panel">
+    <div className="shell grid min-h-[calc(100dvh-4rem)] flex-auto grid-cols-1 gap-8 py-6 md:grid-cols-admin-panel">
       <SidePanel className="hidden md:flex" />
-      <div className="flex md:border-l md:p-3 flex-auto">{children}</div>
+      <div className="flex min-w-0 flex-auto">{children}</div>
     </div>
   );
 }

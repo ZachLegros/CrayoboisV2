@@ -84,10 +84,10 @@ test("a paid session creates one order, even if Stripe sends it twice", async ()
 
   expect(new Set([...orders, again].map(({ id }) => id)).size).toBe(1);
   expect(await prisma.clientOrder.count()).toBe(1);
-  // 40 + 2 * 20.98 = 81.96, TPS 4.10, TVQ 8.18, shipping 4.50
+  // 40 + 2 * 20.98 = 81.96, shipping 4.50
   expect(again).toMatchObject({
-    amount: 98.74,
-    tax: 12.28,
+    amount: 86.46,
+    tax: 0,
     shipping: 4.5,
     payer_email: "client@example.com",
   });

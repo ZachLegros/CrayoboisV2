@@ -1,14 +1,15 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useLocalPrice } from "@/components/LocalPrice";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRouter } from "@/i18n/navigation";
-import { cad } from "@/lib/currencyFormatter";
+import { Link } from "@/i18n/navigation";
+import { formatPrice } from "@/lib/currencyFormatter";
+import { FREE_SHIPPING_QUANTITY, FREE_SHIPPING_SUBTOTAL } from "@/lib/pricing";
 import { useCartStore } from "./store";
 
 // Map database shipping method names to translation keys
@@ -18,106 +19,104 @@ const shippingNameToKey: Record<string, string> = {
   "Avec suivi du colis": "shippingWithTracking",
 };
 
-export default function CartBreakdown(props: { hasAction?: boolean }) {
-  const { hasAction = true } = props;
-  const router = useRouter();
+export default function CartBreakdown() {
   const { cart, cartState } = useCartStore();
   const t = useTranslations("cart");
-  const [isButtonLoading, setIsButtonLoading] = useState(false);
-
-  const getShippingMethodName = (name: string) => {
-    const key = shippingNameToKey[name];
-    return key ? t(key) : name;
-  };
-
-  const nonFreeShippingMethods = useMemo(() => {
-    return cartState.shippingMethods.filter((method) => method.price !== 0);
-  }, [cartState.shippingMethods]);
+  const locale = useLocale();
+  const { code, format } = useLocalPrice();
+  const { breakdown, shipping, shippingMethods } = cartState;
 
   useEffect(() => {
-    if (cartState.shippingMethods.length === 0) {
-      cart.fetchShippingMethods();
-    }
-  }, [cartState.shippingMethods, cartState.shipping]);
+    if (shippingMethods.length === 0) cart.fetchShippingMethods();
+  }, []);
 
-  const isLoading = useMemo(() => {
-    return cartState.shippingMethods.length === 0;
-  }, [cartState.shippingMethods]);
+  if (shippingMethods.length === 0)
+    return <Skeleton className="h-96 w-full rounded-2xl" />;
+
+  const isFree = shipping?.price === 0;
+  const paidMethods = shippingMethods.filter((method) => method.price !== 0);
+  const subtotal = cart.getTotalItemsPrice();
+  const quantity = cart.getTotalQuantity();
+  // Whichever of the two conditions is closer
+  const progress = Math.min(
+    1,
+    Math.max(subtotal / FREE_SHIPPING_SUBTOTAL, quantity / FREE_SHIPPING_QUANTITY),
+  );
+
+  const lines = [
+    { label: t("subtotal"), amount: breakdown.subtotal },
+    { label: t("shipping"), amount: breakdown.shipping },
+  ];
 
   return (
-    <>
-      <div className="flex flex-col gap-2 mb-2">
-        <p className="font-semibold">{t("shippingMethod")}</p>
-        <p>{t("freeShippingMessage", { amount: cad(150) })}</p>
-        <div className="min-h-12">
-          {nonFreeShippingMethods.length > 0 ? (
-            cartState.shipping?.price === 0 ? (
-              <Badge variant="default-faded">{t("freeShipping")}</Badge>
-            ) : (
-              <RadioGroup onValueChange={(id: string) => cart.setShippingMethod(id)}>
-                {nonFreeShippingMethods.map((method) => (
-                  <div className="flex items-center space-x-2" key={method.id}>
-                    <RadioGroupItem
-                      checked={cartState.shipping?.id === method.id}
-                      value={`${method.id}`}
-                      id={method.id}
-                    />
-                    <Label htmlFor={method.id} className="cursor-pointer">
-                      {getShippingMethodName(method.name)} ({cad(method.price)})
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
-            )
-          ) : (
-            <Skeleton className="w-full h-12" />
-          )}
-        </div>
+    <section
+      aria-label={t("summary")}
+      className="rounded-2xl bg-card p-5 lg:sticky lg:top-24 lg:p-7"
+    >
+      <p className="font-semibold">
+        {isFree
+          ? t("freeShipping")
+          : t("freeShippingLeft", {
+              amount: format(FREE_SHIPPING_SUBTOTAL - subtotal),
+              count: FREE_SHIPPING_QUANTITY - quantity,
+            })}
+      </p>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full origin-left rounded-full bg-ring transition-transform duration-500"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
-      <div className="flex flex-col min-w-60">
-        <div className="flex justify-between mt-2">
-          <span>{t("subtotal")}</span>
-          <span>{cad(cartState.breakdown.subtotal)}</span>
+
+      {!isFree && (
+        <RadioGroup
+          className="mt-6 gap-3"
+          aria-label={t("shippingMethod")}
+          value={shipping?.id}
+          onValueChange={(id) => cart.setShippingMethod(id)}
+        >
+          {paidMethods.map((method) => (
+            <div className="flex items-center gap-3" key={method.id}>
+              <RadioGroupItem value={method.id} id={method.id} />
+              <Label
+                htmlFor={method.id}
+                className="flex flex-auto cursor-pointer justify-between text-base font-normal"
+              >
+                {shippingNameToKey[method.name]
+                  ? t(shippingNameToKey[method.name])
+                  : method.name}
+                <span className="tabular-nums">{format(method.price)}</span>
+              </Label>
+            </div>
+          ))}
+        </RadioGroup>
+      )}
+
+      <dl className="mt-6 space-y-1.5 border-t pt-5">
+        {lines.map(({ label, amount }) => (
+          <div key={label} className="flex justify-between">
+            <dt>{label}</dt>
+            <dd className="tabular-nums">{format(amount)}</dd>
+          </div>
+        ))}
+        <div className="flex items-baseline justify-between pt-3 font-display text-2xl font-semibold">
+          <dt>{t("total", { currency: code })}</dt>
+          <dd>{format(breakdown.total)}</dd>
         </div>
-        <div className="flex justify-between">
-          <span>{t("tps")}</span>
-          <span>{cad(cartState.breakdown.tps)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span>{t("tvq")}</span>
-          <span>{cad(cartState.breakdown.tvq)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span>{t("shipping")}</span>
-          {!isLoading ? (
-            cad(cartState.breakdown.shipping)
-          ) : (
-            <Skeleton className="w-16" />
-          )}
-        </div>
-        <div className="flex justify-between text-lg md:text-xl lg:text-2xl font-semibold mt-2">
-          <span>{t("total")}</span>
-          {!isLoading ? (
-            <span>{cad(cartState.breakdown.total)}</span>
-          ) : (
-            <Skeleton className="w-24 h-8" />
-          )}
-        </div>
-        {hasAction && (
-          <Button
-            size="lg"
-            className="mt-2"
-            disabled={isLoading || isButtonLoading}
-            onClick={() => {
-              setIsButtonLoading(true);
-              router.push("/checkout");
-            }}
-            isLoading={isButtonLoading}
-          >
-            {t("order")}
-          </Button>
-        )}
-      </div>
-    </>
+      </dl>
+
+      {code !== "CAD" && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t("approximate", { amount: formatPrice(breakdown.total, "CAD", locale) })}
+        </p>
+      )}
+
+      <Button size="lg" className="mt-6 w-full" asChild>
+        <Link href="/checkout">{t("order")}</Link>
+      </Button>
+      <p className="mt-3 text-center text-sm text-muted-foreground">
+        {t("noAccount")}
+      </p>
+    </section>
   );
 }

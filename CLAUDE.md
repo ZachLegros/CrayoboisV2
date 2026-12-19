@@ -40,15 +40,29 @@ Stripe can send an event more than once, so release and complete must stay idemp
 
 `CheckoutSession` and `ClientOrder` store `products` and `custom_products` as JSON snapshots, not relations.
 
-All totals and Quebec taxes come from `getBreakdown` in `lib/pricing.ts`, used by the cart, Stripe and the saved order.
+All totals come from `getBreakdown` in `lib/pricing.ts`, used by the cart, Stripe and the saved order. No taxes are charged; `tax` is only above 0 on older orders.
+
+Prices and orders are always in CAD. Stripe's Adaptive Pricing converts to the customer's currency on the payment form. The site displays USD or EUR from the visitor's country (`lib/currency.ts`) at the Bank of Canada rate plus Stripe's margin, so it is an estimate: show catalog and cart prices with `useLocalPrice` or `LocalPrice`, orders and admin with `cad`. To try it locally, send an `x-vercel-ip-country: US` header.
 
 ### Products and custom products
 
 A `Product` is prefabricated and has limited stock. A `CustomProduct` is one `Material` plus one `Hardware`, priced as their sum by `customProductFactory`; it has no table. Use the type guards in `lib/productUtils.ts` to tell them apart.
 
+### Pens and wood grain
+
+Custom products have no photo: `components/pen/Pen.tsx` draws them as SVG from a turned profile in `components/pen/models.ts`, wrapped in the grain of the chosen wood. It is used by the home page, the custom order page, the cart and the orders.
+
+- `/api/images/[id]/grain` cuts a strip of grain out of a material's photo (`lib/grain.ts`). It expects a blank lying diagonally on a white background, like the existing photos. Any other cutout, such as the recycled wood logo, becomes plain light brown wood.
+- Drawings are matched by keywords in `Hardware.name`, and metals by `Hardware.color`. When adding a hardware model, add its profile to `models.ts`; until then the model list shows its photo.
+- Changing how the grain is rendered needs a new URL, because the result is cached permanently.
+
+### Design
+
+Colors are tokens in `app/globals.css` (light and dark). The woods bring the color, so the interface stays grey-green and slate, with orange (`ring`) only for selection, focus and links. `font-display` (Besley) is for titles and names, Hanken Grotesk for everything else. Use the `shell` utility for page width.
+
 ### Pages and state
 
-Server pages query Prisma directly and pass rows to client components, which load them into a Zustand `store.ts` in the same route folder. Mutations are server actions in `actions.ts` next to the route. The admin store updates optimistically, sends only the changed field, and rolls back if the action returns `false`.
+Server pages query Prisma directly and pass rows to client components. The orders and admin pages load them into a Zustand `store.ts` in the same route folder; the catalog pages keep them as props, with selections in local state. Mutations are server actions in `actions.ts` next to the route. The admin store updates optimistically, sends only the changed field, and rolls back if the action returns `false`.
 
 ### Auth
 

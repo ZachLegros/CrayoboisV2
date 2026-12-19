@@ -1,4 +1,4 @@
-import type { Hardware, Material, Product } from "@prisma/client";
+import type { ClientOrder, Hardware, Material, Product } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 
 type BaseCustomProduct = {
@@ -101,3 +101,9 @@ export const customProductFactory = (
     hardware,
   };
 };
+
+// Orders store their products as JSON snapshots
+export const getOrderProducts = (order: ClientOrder): DbProduct[] =>
+  [order.products, order.custom_products].flatMap((products) =>
+    Array.isArray(products) ? (products as DbProduct[]) : [],
+  );

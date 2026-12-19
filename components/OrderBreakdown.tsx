@@ -1,141 +1,83 @@
 import type { ClientOrder } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
-import { ItemImages } from "@/app/[locale]/cart/cart-item";
 import { cad } from "@/lib/currencyFormatter";
-import type { DbProduct } from "@/lib/productUtils";
-import { dayjs, getNetAmount, getTps, getTvq } from "@/lib/utils";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "./ui/table";
+import { getOrderProducts } from "@/lib/productUtils";
+import { formatDate, getNetAmount } from "@/lib/utils";
+import OrderStatusBadge from "./OrderStatusBadge";
+import ProductThumb from "./ProductThumb";
 
 export default function OrderBreakdown(props: { order: ClientOrder }) {
   const { order } = props;
   const t = useTranslations("orders");
-  const tStatus = useTranslations("orderStatus");
   const tCart = useTranslations("cart");
   const locale = useLocale();
 
-  let products: DbProduct[] = [];
-
-  if (Array.isArray(order.products))
-    products = [...products, ...(order.products as DbProduct[])];
-  if (Array.isArray(order.custom_products))
-    products = [...products, ...(order.custom_products as DbProduct[])];
+  const lines = [
+    { label: tCart("subtotal"), amount: getNetAmount(order) },
+    ...(order.tax > 0 ? [{ label: t("taxes"), amount: order.tax }] : []),
+    { label: tCart("shipping"), amount: order.shipping },
+  ];
 
   return (
-    <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <h2 className="text-xl font-semibold mb-1">{t("generalInfo")}</h2>
-          <ul className="flex flex-col gap-0.5">
-            <li>
-              <b>{t("name")}:</b> {order.payer_name}
-            </li>
-            <li>
-              <b>{t("email")}:</b> {order.payer_email}
-            </li>
-            <li>
-              <b>{t("date")}:</b>{" "}
-              {dayjs(order.created_at)
-                .locale(locale === "fr" ? "fr-ca" : "en")
-                .format("D MMMM YYYY")}
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-xl font-semibold mb-1">{t("shippingAddress")}</h2>
-          <ul className="flex flex-col gap-0.5">
-            <li>
-              <b>{t("address")}:</b> {order.address_street}
-            </li>
-            <li>
-              <b>{t("city")}:</b> {order.address_city}, {order.address_state},{" "}
-              {order.address_country}
-            </li>
-            <li>
-              <b>{t("postalCode")}:</b> {order.address_zip}
-            </li>
-          </ul>
-        </div>
+    <div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="font-display text-4xl font-medium tracking-[-0.02em] lg:text-5xl">
+          {t("orderTitle", { orderNo: order.order_no })}
+        </h1>
+        <OrderStatusBadge status={order.status} />
       </div>
-      <div>
-        <h2 className="text-xl font-semibold mb-2">
-          {t("orderTitle", {
-            orderNo: order.order_no,
-            status: tStatus(order.status),
-          })}
-        </h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("image")}</TableHead>
-              <TableHead className="min-w-[115px]">{t("productName")}</TableHead>
-              <TableHead className="text-right">{tCart("quantity")}</TableHead>
-              <TableHead className="text-right">{tCart("subtotal")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {products.map((product) => (
-              <TableRow key={product.id}>
-                <TableCell>
-                  <div className="flex rounded-sm overflow-hidden w-[75px] md:w-[150px] h-max">
-                    <ItemImages product={product} />
-                  </div>
-                </TableCell>
-                <TableCell className="capitalize">{product.name}</TableCell>
-                <TableCell className="text-right">{product.quantity}</TableCell>
-                <TableCell className="text-right">
-                  {cad(product.price * product.quantity)}
-                </TableCell>
-              </TableRow>
+      <p className="mt-2 text-lg text-muted-foreground">
+        {t("placedOn", { date: formatDate(order.created_at, locale) })}
+      </p>
+
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_22rem] lg:gap-16">
+        <ul className="divide-y">
+          {getOrderProducts(order).map((product) => (
+            <li key={product.id} className="flex items-center gap-5 py-4 first:pt-0">
+              <ProductThumb product={product} className="w-28 sm:w-44" />
+              <div className="flex flex-auto flex-col justify-between gap-x-6 sm:flex-row">
+                <p className="font-semibold">
+                  {product.name}
+                  {product.quantity > 1 && ` × ${product.quantity}`}
+                </p>
+                <p className="shrink-0 tabular-nums">
+                  {cad(product.price * product.quantity, locale)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="space-y-6 rounded-2xl bg-card p-5 lg:p-7">
+          <dl className="space-y-1.5">
+            {lines.map(({ label, amount }) => (
+              <div key={label} className="flex justify-between">
+                <dt>{label}</dt>
+                <dd className="tabular-nums">{cad(amount, locale)}</dd>
+              </div>
             ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right">
-                {tCart("subtotal")}
-              </TableCell>
-              <TableCell className="text-right">
-                {cad(getNetAmount(order))}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right">
-                {tCart("tps")}
-              </TableCell>
-              <TableCell className="text-right">
-                {cad(getTps(getNetAmount(order)))}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right">
-                {tCart("tvq")}
-              </TableCell>
-              <TableCell className="text-right">
-                {cad(getTvq(getNetAmount(order)))}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right">
-                {tCart("shipping")}
-              </TableCell>
-              <TableCell className="text-right">{cad(order.shipping)}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right">
-                {tCart("total")}
-              </TableCell>
-              <TableCell className="text-right">{cad(order.amount)}</TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
+            <div className="flex items-baseline justify-between pt-2 font-display text-xl font-semibold">
+              <dt>{tCart("total", { currency: "CAD" })}</dt>
+              <dd>{cad(order.amount, locale)}</dd>
+            </div>
+          </dl>
+          <div className="border-t pt-5">
+            <h2 className="font-semibold">{t("generalInfo")}</h2>
+            <p>{order.payer_name}</p>
+            <p className="break-all">{order.payer_email}</p>
+          </div>
+          <div>
+            <h2 className="font-semibold">{t("shippingAddress")}</h2>
+            <address className="not-italic">
+              {order.address_street}
+              <br />
+              {order.address_city}, {order.address_state} {order.address_zip}
+              <br />
+              {order.address_country}
+            </address>
+          </div>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

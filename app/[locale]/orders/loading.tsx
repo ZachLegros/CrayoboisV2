@@ -1,9 +1,13 @@
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div className="flex flex-auto items-center justify-center">
-      <Spinner className="text-primary size-10" />
-    </div>
+    <>
+      <Skeleton className="h-11 w-72 lg:h-16" />
+      <div className="mt-10 space-y-4">
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+      </div>
+    </>
   );
 }

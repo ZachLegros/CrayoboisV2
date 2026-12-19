@@ -1,33 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FaShoppingCart } from "react-icons/fa";
 import { useCartStore } from "@/app/[locale]/cart/store";
-import { useRouter } from "@/i18n/navigation";
-import { Badge } from "./ui/badge";
+import { Link } from "@/i18n/navigation";
 import { Button } from "./ui/button";
 
-export default function Cart() {
-  const router = useRouter();
+export default function CartButton() {
   const { cartState } = useCartStore();
   const t = useTranslations("nav");
+  const count = cartState.items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <Button
-      className="flex items-center justify-center p-2"
-      variant="outline"
-      aria-label="cart"
-      onClick={() => router.push("/cart")}
-    >
-      <p className="hidden sm:flex sm:mr-1">{t("myCart")}</p>
-      <div className="relative">
-        <FaShoppingCart className="text-xl" />
-        {cartState.items.length > 0 && (
-          <Badge className="flex justify-center items-center absolute top-0 right-0 -mt-1.5 -mr-1.5 rounded-full p-0 text-2xs w-3.5 h-3.5">
-            {cartState.items.length}
-          </Badge>
+    <Button variant={count > 0 ? "default" : "outline"} asChild>
+      <Link href="/cart">
+        {t("cart")}
+        {count > 0 && (
+          <span className="ml-2 tabular-nums">
+            <span className="sr-only">: </span>
+            {count}
+          </span>
         )}
-      </div>
+      </Link>
     </Button>
   );
 }

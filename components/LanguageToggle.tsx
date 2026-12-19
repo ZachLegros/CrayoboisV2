@@ -2,62 +2,37 @@
 
 import { useLocale } from "next-intl";
 import { useTransition } from "react";
-import { FaGlobe } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
 
 const languageNames: Record<string, string> = {
   fr: "Français",
   en: "English",
 };
 
+// There are only two languages, so a click goes straight to the other one
 export function LanguageToggle(props: { className?: string }) {
-  const { className } = props;
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
-
-  const handleLocaleChange = (newLocale: string) => {
-    startTransition(() => {
-      router.replace(pathname, { locale: newLocale });
-    });
-  };
+  const other = routing.locales.find((item) => item !== locale) ?? locale;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn("p-2 bg-transparent gap-1", className)}
-          disabled={isPending}
-        >
-          <FaGlobe className="h-[1.2rem] w-[1.2rem]" />
-          <span className="text-xs uppercase">{locale}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {routing.locales.map((loc) => (
-          <DropdownMenuItem
-            key={loc}
-            onClick={() => handleLocaleChange(loc)}
-            className={cn(
-              "cursor-pointer",
-              loc === locale && "font-semibold bg-secondary",
-            )}
-          >
-            {languageNames[loc]}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      className={props.className}
+      disabled={isPending}
+      lang={other}
+      onClick={() =>
+        startTransition(() =>
+          // Keep the query: it holds the pen being made
+          router.replace(`${pathname}${window.location.search}`, { locale: other }),
+        )
+      }
+    >
+      {languageNames[other]}
+    </Button>
   );
 }

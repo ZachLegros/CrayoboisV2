@@ -1,23 +1,16 @@
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <>
-      <div className="flex flex-col flex-1">
-        <div className="flex flex-col gap-4 mb-4 w-full h-full">
-          <Skeleton className="w-full h-[150px]" />
-          <Separator />
+    <div className="shell py-8 lg:py-12">
+      <Skeleton className="h-11 w-48 lg:h-16" />
+      <div className="mt-6 grid gap-10 lg:mt-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+        <div className="space-y-5">
+          <Skeleton className="h-32 rounded-sm" />
+          <Skeleton className="h-32 rounded-sm" />
         </div>
-        <div className="flex flex-col gap-4 mb-4 w-full h-full">
-          <Skeleton className="w-full h-[150px]" />
-          <Separator />
-        </div>
-        <div className="flex flex-col gap-4 mb-4 w-full h-full">
-          <Skeleton className="w-full h-[150px]" />
-        </div>
+        <Skeleton className="h-96 rounded-2xl" />
       </div>
-      <Skeleton className="w-80 h-[440px]" />
-    </>
+    </div>
   );
 }

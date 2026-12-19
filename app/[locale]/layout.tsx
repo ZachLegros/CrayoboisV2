@@ -1,17 +1,26 @@
 import { Analytics } from "@vercel/analytics/react";
-import { Inter as FontSans } from "next/font/google";
+import { Besley, Hanken_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
+import Footer from "@/components/Footer";
+import { CurrencyProvider } from "@/components/LocalPrice";
 import NavBar from "@/components/NavBar";
 import { Toaster } from "@/components/ui/toaster";
 import { routing } from "@/i18n/routing";
+import { getLocalCurrency } from "@/lib/currency";
 import "../globals.css";
 import { Providers } from "../providers";
 
-const fontSans = FontSans({
+const fontSans = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-hanken",
+});
+
+// A Clarendon, like the wood type and the maker's plates of old machines
+const fontDisplay = Besley({
+  subsets: ["latin"],
+  variable: "--font-besley",
 });
 
 export function generateStaticParams() {
@@ -77,22 +86,27 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const messages = await getMessages();
+  const [messages, currency] = await Promise.all([
+    getMessages(),
+    getLocalCurrency(),
+  ]);
 
   return (
-    <html lang={locale} className={fontSans.variable} suppressHydrationWarning>
-      <body className="bg-background-content text-foreground font-sans antialiased min-h-screen">
+    <html
+      lang={locale}
+      className={`${fontSans.variable} ${fontDisplay.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-background font-sans text-foreground antialiased">
         <Providers>
           <NextIntlClientProvider messages={messages}>
-            <NavBar />
-            <main className="flex flex-col min-h-[calc(100vh-72px)] max-w-(--breakpoint-xl) mx-auto px-3 md:px-4 lg:px-6">
-              <div className="flex flex-col flex-auto py-3 md:py-6">{children}</div>
-              <footer className="w-full border-t p-8 mt-auto">
-                <p className="text-center text-xs">
-                  © {new Date().getFullYear()} Crayobois
-                </p>
-              </footer>
-            </main>
+            <CurrencyProvider currency={currency}>
+              <div className="flex min-h-dvh flex-col">
+                <NavBar />
+                <main className="flex flex-auto flex-col">{children}</main>
+                <Footer />
+              </div>
+            </CurrencyProvider>
             <Toaster />
             {process.env.VERCEL_ENV === "production" && <Analytics />}
           </NextIntlClientProvider>

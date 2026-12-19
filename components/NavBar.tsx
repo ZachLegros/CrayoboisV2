@@ -1,9 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Suspense, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaBars } from "react-icons/fa";
-import { useCartStore } from "@/app/[locale]/cart/store";
 import useUserStore from "@/app/user-store";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -12,265 +11,152 @@ import CartButton from "./CartButton";
 import { LanguageToggle } from "./LanguageToggle";
 import Logo from "./Logo";
 import { ModeToggle } from "./ModeToggle";
-import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Sheet, SheetContent } from "./ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "./ui/sheet";
+import { useLogout } from "./useLogout";
+
+type NavItem = { title: string; href: string; exact?: boolean };
 
 export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, fetchUser } = useUserStore();
   const t = useTranslations("nav");
 
-  const items = [
-    {
-      title: t("products"),
-      link: "/products",
-    },
-    {
-      title: t("customOrder"),
-      link: "/custom-order",
-    },
-    {
-      title: t("contact"),
-      link: "/contact",
-    },
+  useEffect(() => {
+    if (!user) fetchUser();
+  }, []);
+
+  const items: NavItem[] = [
+    { title: t("customOrder"), href: "/custom-order" },
+    { title: t("products"), href: "/products" },
+    { title: t("contact"), href: "/contact" },
   ];
 
   return (
-    <header className="flex items-center sticky top-0 w-full h-16 z-50 border-b border-border/40 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/90">
-      <div className="flex justify-between items-center self-center w-full max-w-(--breakpoint-xl) mx-auto px-3 md:px-4 lg:px-6">
-        <div className="flex space-x-4 items-center grow justify-between lg:justify-start">
-          <Logo className="flex mr-4" />
-          <NavLinks items={items} className="hidden lg:flex space-x-4" />
-        </div>
-        <div className="hidden lg:flex gap-2 items-center">
-          <CartButton />
+    <header className="sticky top-0 z-40 h-16 bg-background">
+      <div className="shell flex h-full items-center gap-2">
+        <Logo className="mr-auto lg:mr-8" />
+        <nav className="mr-auto hidden lg:block">
+          <ul className="flex gap-7">
+            {items.map((item) => (
+              <li key={item.href}>
+                <NavLink item={item} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="hidden items-center lg:flex">
           <LanguageToggle />
           <ModeToggle />
-          <Suspense>
-            <AuthButton />
-          </Suspense>
+          <AuthButton />
         </div>
-        <div className="flex gap-2 lg:hidden">
-          <CartButton />
-          <Button size="icon" onClick={() => setIsMenuOpen(true)}>
-            <FaBars />
-          </Button>
-        </div>
+        <CartButton />
+        <Button
+          size="icon"
+          variant="ghost"
+          className="-mr-2 lg:hidden"
+          aria-label={t("menu")}
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <FaBars className="text-lg" />
+        </Button>
       </div>
-      <MobileMenu isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
+      <MobileMenu items={items} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
     </header>
   );
 }
 
-export function NavLinks(props: {
-  items: { title: string; link: string }[];
+function NavLink(props: {
+  item: NavItem;
   className?: string;
-  onNavLinkClick?: () => void;
+  onClick?: () => void;
 }) {
+  const { item, className, onClick } = props;
   const pathname = usePathname();
-  const { items, className, onNavLinkClick } = props;
-  return (
-    <ul className={className}>
-      {items.map((item) => {
-        return (
-          <li key={item.title}>
-            <Link
-              href={item.link}
-              className="transition-colors text-md font-medium text-foreground/70 hover:text-foreground aria-[current]:font-sem aria-[current]:text-foreground"
-              aria-current={pathname.startsWith(item.link) ? "page" : undefined}
-              onClick={onNavLinkClick}
-            >
-              {item.title}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-export function MobileNavLinks(props: {
-  items: { title: string; link: string }[];
-  className?: string;
-  onNavLinkClick?: () => void;
-}) {
-  const pathname = usePathname();
-  const { items, className, onNavLinkClick } = props;
-  const { cart, cartState } = useCartStore();
-  const { user, signOut } = useUserStore();
-  const t = useTranslations("nav");
-
-  const linkStyle =
-    "transition-colors text-foreground/70 hover:text-foreground aria-[current]:font-sem aria-[current]:text-foreground";
-
-  const handleLogout = async () => {
-    await signOut();
-    cart.clear();
-  };
+  const isCurrent = item.exact
+    ? pathname === item.href
+    : pathname.startsWith(item.href);
 
   return (
-    <ul className={cn("text-lg font-medium min-h-max pl-2 lg:pl-0", className)}>
-      <li className="flex gap-2 mb-4 -ml-2">
-        <LanguageToggle />
-        <ModeToggle />
-      </li>
-      {items.map((item) => {
-        return (
-          <li key={item.title}>
-            <Link
-              href={item.link}
-              className={linkStyle}
-              aria-current={pathname.startsWith(item.link) ? "page" : undefined}
-              onClick={onNavLinkClick}
-            >
-              {item.title}
-            </Link>
-          </li>
-        );
-      })}
-      <li className="flex items-center">
-        <Link
-          href={"/cart"}
-          className={linkStyle}
-          aria-current={pathname.startsWith("/cart") ? "page" : undefined}
-          onClick={onNavLinkClick}
-        >
-          {t("myCart")}
-        </Link>
-        {cartState.items.length > 0 && (
-          <Badge className="ml-2">{cartState.items.length}</Badge>
-        )}
-      </li>
-      {user ? (
-        <>
-          <li className="flex items-center">
-            <Link
-              href={"/orders"}
-              className={linkStyle}
-              aria-current={pathname.startsWith("/orders") ? "page" : undefined}
-              onClick={onNavLinkClick}
-            >
-              {t("myOrders")}
-            </Link>
-          </li>
-          <li className="flex items-center">
-            <Link
-              href={"/"}
-              className={linkStyle}
-              onClick={() => {
-                handleLogout();
-                onNavLinkClick?.();
-              }}
-            >
-              {t("logout")}
-            </Link>
-          </li>
-          {user.isAdmin && (
-            <>
-              <span className="w-full border" />
-              <li className="text-xl font-semibold">{t("admin")}</li>
-              <span className="w-full border" />
-              <li>
-                <Link
-                  href={"/admin"}
-                  className={linkStyle}
-                  aria-current={pathname === "/admin" ? "page" : undefined}
-                  onClick={onNavLinkClick}
-                >
-                  {t("dashboard")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/admin/orders"}
-                  className={linkStyle}
-                  aria-current={
-                    pathname.startsWith("/admin/orders") ? "page" : undefined
-                  }
-                  onClick={onNavLinkClick}
-                >
-                  {t("orders")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/admin/materials"}
-                  className={linkStyle}
-                  aria-current={
-                    pathname.startsWith("/admin/materials") ? "page" : undefined
-                  }
-                  onClick={onNavLinkClick}
-                >
-                  {t("materials")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/admin/hardwares"}
-                  className={linkStyle}
-                  aria-current={
-                    pathname.startsWith("/admin/hardwares") ? "page" : undefined
-                  }
-                  onClick={onNavLinkClick}
-                >
-                  {t("hardwares")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/admin/products"}
-                  className={linkStyle}
-                  aria-current={
-                    pathname.startsWith("/admin/products") ? "page" : undefined
-                  }
-                  onClick={onNavLinkClick}
-                >
-                  {t("adminProducts")}
-                </Link>
-              </li>
-            </>
-          )}
-        </>
-      ) : (
-        <li className="flex items-center">
-          <Link href={"/login"} className={linkStyle} onClick={onNavLinkClick}>
-            {t("login")}
-          </Link>
-        </li>
+    <Link
+      href={item.href}
+      onClick={onClick}
+      aria-current={isCurrent ? "page" : undefined}
+      className={cn(
+        "font-semibold decoration-ring decoration-2 underline-offset-8 hover:underline aria-[current]:underline",
+        className,
       )}
-    </ul>
+    >
+      {item.title}
+    </Link>
   );
 }
 
-export function MobileMenu(props: {
+function MobileMenu(props: {
+  items: NavItem[];
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }) {
-  const { isOpen, onOpenChange } = props;
+  const { items, isOpen, onOpenChange } = props;
+  const { user } = useUserStore();
+  const logout = useLogout();
   const t = useTranslations("nav");
+  const close = () => onOpenChange(false);
 
-  const items = [
-    {
-      title: t("products"),
-      link: "/products",
-    },
-    {
-      title: t("customOrder"),
-      link: "/custom-order",
-    },
-    {
-      title: t("contact"),
-      link: "/contact",
-    },
+  const accountItems: NavItem[] = user
+    ? [{ title: t("myOrders"), href: "/orders" }]
+    : [{ title: t("login"), href: "/login" }];
+
+  const adminItems: NavItem[] = [
+    { title: t("dashboard"), href: "/admin", exact: true },
+    { title: t("orders"), href: "/admin/orders" },
+    { title: t("materials"), href: "/admin/materials" },
+    { title: t("hardwares"), href: "/admin/hardwares" },
+    { title: t("adminProducts"), href: "/admin/products" },
   ];
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
-        <MobileNavLinks
-          items={items}
-          className="flex flex-col lg:hidden space-y-2 mt-12"
-          onNavLinkClick={() => onOpenChange(false)}
-        />
+      <SheetContent
+        className="flex w-full flex-col gap-8 overflow-y-auto"
+        aria-describedby={undefined}
+      >
+        <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
+        <ul className="mt-10 flex flex-col gap-3 font-display text-3xl">
+          {[...items, ...accountItems].map((item) => (
+            <li key={item.href}>
+              <NavLink item={item} onClick={close} />
+            </li>
+          ))}
+        </ul>
+        {user?.isAdmin && (
+          <div>
+            <p className="mb-2 text-muted-foreground">{t("admin")}</p>
+            <ul className="flex flex-col gap-2 text-lg">
+              {adminItems.map((item) => (
+                <li key={item.href}>
+                  <NavLink item={item} onClick={close} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="-ml-5 mt-auto flex items-center">
+          <LanguageToggle />
+          <ModeToggle />
+          {user && (
+            <Button
+              variant="ghost"
+              className="ml-auto"
+              onClick={() => {
+                logout();
+                close();
+              }}
+            >
+              {t("logout")}
+            </Button>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );

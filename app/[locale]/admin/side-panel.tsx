@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export default function SidePanel(props: { className?: string }) {
   const { className } = props;
-  const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("admin");
 
@@ -18,20 +17,27 @@ export default function SidePanel(props: { className?: string }) {
     { name: t("products"), href: "/admin/products" },
   ];
 
+  const isCurrent = (href: string) =>
+    href === "/admin" ? pathname === href : pathname.startsWith(href);
+
   return (
-    <div className={cn("p-3", className)}>
-      <ul className="flex flex-col w-full gap-1">
-        {routes.map((route) => (
-          <li
-            key={route.href}
-            className="transition-colors p-2 font-medium hover:bg-secondary rounded-md cursor-pointer aria-[current]:font-semibold aria-[current]:bg-slate-100 dark:aria-[current]:bg-secondary"
-            onClick={() => router.push(route.href)}
-            aria-current={pathname === route.href ? "page" : undefined}
-          >
-            {route.name}
+    <nav className={className}>
+      <ul className="flex w-full flex-col gap-1">
+        {routes.map(({ name, href }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={isCurrent(href) ? "page" : undefined}
+              className={cn(
+                "block rounded-full px-4 py-2 font-medium transition-colors hover:bg-card",
+                "aria-[current]:bg-primary aria-[current]:text-primary-foreground",
+              )}
+            >
+              {name}
+            </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }

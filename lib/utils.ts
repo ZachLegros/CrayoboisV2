@@ -3,31 +3,21 @@ import { type ClassValue, clsx } from "clsx";
 import dayjslib from "dayjs";
 import "dayjs/locale/fr-ca";
 import { twMerge } from "tailwind-merge";
-import { TPS_RATE, TVQ_RATE } from "./pricing";
 
 dayjslib.locale("fr-ca");
 export const dayjs = dayjslib;
+
+export const formatDate = (date: Date | string, locale: string) =>
+  dayjs(date)
+    .locale(locale === "fr" ? "fr-ca" : "en")
+    .format(locale === "fr" ? "D MMMM YYYY" : "MMMM D, YYYY");
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function shuffleArray<T>(array: T[]) {
-  const newArray = [...array];
-  for (let i = newArray.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-  }
-  return newArray;
-}
-
-export function getTps(amount: number) {
-  return amount * TPS_RATE;
-}
-
-export function getTvq(amount: number) {
-  return amount * TVQ_RATE;
-}
+const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const isUuid = (value: string) => uuid.test(value);
 
 export function map(
   value: number,

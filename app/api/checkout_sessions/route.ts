@@ -39,14 +39,15 @@ export async function POST(req: Request) {
       ui_mode: "embedded_page",
       mode: "payment",
       allowed_payment_method_types: ["card"],
+      // Stripe shows and charges the customer's own currency. The session, and so
+      // the order, stay in CAD.
+      adaptive_pricing: { enabled: true },
       billing_address_collection: "required",
       expires_at: Math.floor(expiresAt.getTime() / 1000),
       line_items: [
         ...items.map(({ product, quantity }) =>
           lineItem(product.name, product.price, quantity),
         ),
-        lineItem("TPS", breakdown.tps),
-        lineItem("TVQ", breakdown.tvq),
         lineItem("Shipping", breakdown.shipping),
       ],
       return_url: `${req.headers.get(

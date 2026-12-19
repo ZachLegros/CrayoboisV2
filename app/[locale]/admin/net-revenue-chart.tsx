@@ -10,9 +10,9 @@ import { Card } from "@/components/ui/card";
 import { cad, cadPrecision } from "@/lib/currencyFormatter";
 import { useMediaQuery } from "@/lib/hooks";
 import { gtMd } from "@/lib/mediaQueries";
-import { dayjs, getNetAmount, getTps, getTvq } from "@/lib/utils";
+import { dayjs, getNetAmount } from "@/lib/utils";
 import Chart from "./chart";
-import { chartBgDark, chartBgLight, chartPrimary, chartSecondary } from "./common";
+import { chartBg, chartPrimary, chartSecondary } from "./common";
 import useAdminStore from "./store";
 
 export default function NetRevenueChart(props: { orders: ClientOrder[] }) {
@@ -39,19 +39,15 @@ export default function NetRevenueChart(props: { orders: ClientOrder[] }) {
     return orders.reduce((acc, order) => acc + order.shipping, 0);
   }, [orders]);
 
-  const tps = useMemo(() => {
-    return orders.reduce((acc, order) => acc + getTps(getNetAmount(order)), 0);
-  }, [orders]);
-
-  const tvq = useMemo(() => {
-    return orders.reduce((acc, order) => acc + getTvq(getNetAmount(order)), 0);
+  const taxes = useMemo(() => {
+    return orders.reduce((acc, order) => acc + order.tax, 0);
   }, [orders]);
 
   const options: ApexOptions = useMemo(() => {
     const theme = resolvedTheme === "dark" ? "dark" : "light";
     return {
       chart: {
-        background: theme === "dark" ? chartBgDark : chartBgLight,
+        background: chartBg,
       },
       theme: {
         mode: theme,
@@ -121,8 +117,7 @@ export default function NetRevenueChart(props: { orders: ClientOrder[] }) {
           name={t("netRevenue")}
           value={cad(revenueSeries.y[revenueSeries.y.length - 1])}
         />
-        <Stat name={t("tvq")} value={cad(tvq)} />
-        <Stat name={t("tps")} value={cad(tps)} />
+        {taxes > 0 && <Stat name={t("taxes")} value={cad(taxes)} />}
         <Stat name={t("shipping")} value={cad(shipping)} />
       </div>
       <div className="flex-auto">
