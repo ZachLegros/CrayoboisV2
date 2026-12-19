@@ -1,5 +1,6 @@
 import type { Hardware } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { catalogName } from "@/lib/catalog-names";
 import { cn } from "@/lib/utils";
 
 // Colors are free text typed in the admin, so look for keywords. Chrome otherwise.
@@ -23,6 +24,7 @@ export default function FinishPicker(props: {
 }) {
   const { finishes, selectedId, onSelect, showName } = props;
   const t = useTranslations("customOrder");
+  const locale = useLocale();
   const selected = finishes.find(({ id }) => id === selectedId);
 
   return (
@@ -34,9 +36,9 @@ export default function FinishPicker(props: {
           <button
             key={hardware.id}
             type="button"
-            aria-label={hardware.color}
+            aria-label={catalogName(hardware.color, locale)}
             aria-pressed={isSelected}
-            title={hardware.color}
+            title={catalogName(hardware.color, locale)}
             onClick={() => onSelect(hardware)}
             className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95"
           >
@@ -53,7 +55,7 @@ export default function FinishPicker(props: {
       })}
       {showName && selected && (
         <span className="ml-1.5 text-sm font-medium text-foreground">
-          {selected.color}
+          {catalogName(selected.color, locale)}
         </span>
       )}
     </fieldset>

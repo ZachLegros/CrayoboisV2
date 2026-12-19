@@ -1,7 +1,7 @@
 "use client";
 
 import type { Hardware, Material } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LuCamera,
@@ -19,8 +19,9 @@ import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { useRouter } from "@/i18n/navigation";
+import { catalogName, customProductName } from "@/lib/catalog-names";
 import { useMediaQuery } from "@/lib/hooks";
-import { customProductFactory, generateProductName } from "@/lib/productUtils";
+import { customProductFactory } from "@/lib/productUtils";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "../cart/store";
 import { groupByModel } from "./catalog";
@@ -41,6 +42,7 @@ export default function Bench(props: {
 }) {
   const { materials, hardwares, initialMaterialId, initialHardwareId } = props;
   const t = useTranslations("customOrder");
+  const locale = useLocale();
   const { format } = useLocalPrice();
   const router = useRouter();
   const { toast } = useToast();
@@ -64,7 +66,7 @@ export default function Bench(props: {
 
   const models = useMemo(() => groupByModel(hardwares), [hardwares]);
   const finishes = models.find(({ name }) => name === hardware.name)?.finishes ?? [];
-  const name = generateProductName(material, hardware);
+  const name = customProductName(material, hardware, locale);
   const grain = getGrainUrl(material.image);
   const price = format(material.price + hardware.price);
   const breakdown = t("woodPlusHardware", {
@@ -99,8 +101,16 @@ export default function Bench(props: {
   };
 
   const tabs = [
-    { id: "wood" as const, label: t("wood"), value: material.name },
-    { id: "model" as const, label: t("model"), value: hardware.name },
+    {
+      id: "wood" as const,
+      label: t("wood"),
+      value: catalogName(material.name, locale),
+    },
+    {
+      id: "model" as const,
+      label: t("model"),
+      value: catalogName(hardware.name, locale),
+    },
   ];
 
   const seePhoto = (
@@ -293,7 +303,7 @@ export default function Bench(props: {
         isOpen={isPhotoOpen}
         onOpenChange={setIsPhotoOpen}
         src={hardware.image}
-        alt={`${hardware.name} ${hardware.color}`}
+        alt={`${catalogName(hardware.name, locale)} ${catalogName(hardware.color, locale)}`}
       />
     </>
   );

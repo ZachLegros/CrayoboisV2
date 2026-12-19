@@ -8,6 +8,7 @@ import { getGrainUrl } from "@/components/pen/grain";
 import PenStage from "@/components/three/PenStage";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { catalogName } from "@/lib/catalog-names";
 import WoodRack from "./wood-rack";
 import "./home.css";
 
@@ -53,8 +54,8 @@ export default function Hero(props: {
   const origin =
     wood.origin && wood.origin !== "Inconnu"
       ? locale === "fr"
-        ? `Origine : ${wood.origin}`
-        : `Origin: ${wood.origin}`
+        ? `Origine : ${catalogName(wood.origin, locale)}`
+        : `Origin: ${catalogName(wood.origin, locale)}`
       : null;
 
   return (
@@ -129,7 +130,7 @@ export default function Hero(props: {
             interactive
             autoRotate
             mode="auto"
-            label={t("penLabel", { wood: wood.name })}
+            label={t("penLabel", { wood: catalogName(wood.name, locale) })}
             className="h-full w-full"
           />
 
@@ -172,7 +173,7 @@ export default function Hero(props: {
           <div className="min-w-0">
             <div key={wood.id} className="wood-swap">
               <p className="font-display text-[clamp(1.4rem,2.2vw,2rem)] leading-tight font-medium tracking-[-0.02em]">
-                {wood.name}
+                {catalogName(wood.name, locale)}
               </p>
               <p className="mt-0.5 text-[0.95rem] text-muted-foreground">
                 {origin && (

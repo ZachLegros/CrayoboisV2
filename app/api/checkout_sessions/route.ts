@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { getSessionUser } from "@/lib/auth";
+import { productName } from "@/lib/catalog-names";
 import { prepareCheckout, releaseCheckout, reserveCheckout } from "@/lib/checkout";
 import { toCents } from "@/lib/pricing";
 
@@ -29,7 +30,7 @@ const getSessionId = (req: Request) => {
 
 export async function POST(req: Request) {
   try {
-    const { cart, shippingId } = await req.json();
+    const { cart, shippingId, locale } = await req.json();
     const { items, breakdown } = await prepareCheckout(cart, shippingId);
     // Signing in is optional
     const user = await getSessionUser();
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
       expires_at: Math.floor(expiresAt.getTime() / 1000),
       line_items: [
         ...items.map(({ product, quantity }) =>
-          lineItem(product.name, product.price, quantity),
+          lineItem(productName(product, locale), product.price, quantity),
         ),
         lineItem("Shipping", breakdown.shipping),
       ],

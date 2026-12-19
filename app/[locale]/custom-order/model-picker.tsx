@@ -1,10 +1,11 @@
 "use client";
 
 import type { Hardware } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LuCheck } from "react-icons/lu";
 import { useLocalPrice } from "@/components/LocalPrice";
 import PenStage from "@/components/three/PenStage";
+import { catalogName } from "@/lib/catalog-names";
 import { cn } from "@/lib/utils";
 import type { HardwareModel } from "./catalog";
 import FinishPicker from "./finish-picker";
@@ -18,6 +19,7 @@ export default function ModelPicker(props: {
 }) {
   const { models, grain, selected, onSelect } = props;
   const t = useTranslations("customOrder");
+  const locale = useLocale();
   const { format } = useLocalPrice();
 
   return (
@@ -74,7 +76,7 @@ export default function ModelPicker(props: {
                   </span>
                   <span className="flex items-start justify-between gap-3 px-1.5 pt-3.5 pb-1">
                     <span className="font-display text-lg leading-tight font-medium tracking-[-0.01em] lg:text-xl">
-                      {name}
+                      {catalogName(name, locale)}
                     </span>
                     <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-sm leading-none font-semibold text-secondary-foreground tabular-nums">
                       {format(shown.price)}

@@ -1,8 +1,9 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LuMinus, LuPlus, LuTrash2 } from "react-icons/lu";
 import { useLocalPrice } from "@/components/LocalPrice";
 import ProductThumb from "@/components/ProductThumb";
 import { Button } from "@/components/ui/button";
+import { productName } from "@/lib/catalog-names";
 import { type DbProduct, getProductMaxQuantity } from "@/lib/productUtils";
 import { useCartStore } from "./store";
 
@@ -14,6 +15,8 @@ export default function CartItem(props: {
   const { product, quantity, index = 0 } = props;
   const { cart } = useCartStore();
   const t = useTranslations("cart");
+  const locale = useLocale();
+  const name = productName(product, locale);
   const { format } = useLocalPrice();
   const max = getProductMaxQuantity(product);
 
@@ -30,7 +33,7 @@ export default function CartItem(props: {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-xl leading-snug tracking-[-0.01em] lg:text-[1.375rem]">
-              {product.name}
+              {name}
             </h2>
             <p className="mt-1 text-sm tabular-nums text-muted-foreground">
               {quantity > 1
@@ -83,7 +86,7 @@ export default function CartItem(props: {
             variant="ghost"
             size="sm"
             className="h-11 gap-2 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive-faded hover:text-destructive-faded-foreground"
-            aria-label={t("removeItem", { name: product.name })}
+            aria-label={t("removeItem", { name })}
             onClick={() => cart.removeItem(product.id)}
           >
             <LuTrash2 className="size-4" />

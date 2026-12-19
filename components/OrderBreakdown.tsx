@@ -6,6 +6,7 @@ import {
   LuReceiptText,
   LuUserRound,
 } from "react-icons/lu";
+import { productName } from "@/lib/catalog-names";
 import { cad } from "@/lib/currencyFormatter";
 import { getOrderProducts } from "@/lib/productUtils";
 import { formatDate, getNetAmount } from "@/lib/utils";
@@ -52,7 +53,7 @@ export default function OrderBreakdown(props: { order: ClientOrder }) {
               <ProductThumb product={product} className="w-full sm:w-40" />
               <div className="flex min-w-0 flex-auto flex-col gap-1">
                 <p className="font-display text-lg leading-snug font-medium tracking-[-0.01em] lg:text-xl">
-                  {product.name}
+                  {productName(product, locale)}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {product.quantity > 1

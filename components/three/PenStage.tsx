@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { findCutout } from "@/components/pen/cutouts";
@@ -10,6 +10,7 @@ import {
   type PenController,
   supportsWebGLPen,
 } from "@/components/three/pen-scene";
+import { catalogName } from "@/lib/catalog-names";
 import { cn } from "@/lib/utils";
 
 // Contract for the 3D pen stage. The home page owns the WebGL implementation
@@ -62,6 +63,7 @@ export default function PenStage(props: PenStageProps) {
   if (mode !== "svg") preload(grain, { as: "image", fetchPriority: "high" });
 
   const t = useTranslations("customOrder");
+  const locale = useLocale();
   const fallbackHint = t("rotateHint");
 
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -353,7 +355,9 @@ export default function PenStage(props: PenStageProps) {
           showWebgl ? "pen-canvas-ready" : "opacity-0",
         )}
       />
-      {!cutout && <span className="sr-only">{hardware.name}</span>}
+      {!cutout && (
+        <span className="sr-only">{catalogName(hardware.name, locale)}</span>
+      )}
       <style>{`
         @keyframes pen-canvas-settle { from { transform: scale(1.015); } to { transform: none; } }
         .pen-canvas-ready { opacity: 1; animation: pen-canvas-settle 260ms ease-out both; }

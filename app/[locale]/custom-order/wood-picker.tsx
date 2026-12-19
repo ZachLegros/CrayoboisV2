@@ -1,7 +1,7 @@
 "use client";
 
 import type { Material } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useMemo, useState } from "react";
 import {
   LuArrowUpDown,
@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { catalogName } from "@/lib/catalog-names";
 import { cn } from "@/lib/utils";
 import { filterMaterials, getOptions, noFilters, type SortOrder } from "./catalog";
 
@@ -35,6 +36,7 @@ export default function WoodPicker(props: {
 }) {
   const { materials, selectedId, onSelect } = props;
   const t = useTranslations("customOrder");
+  const locale = useLocale();
   const tFilters = useTranslations("filters");
   const { format } = useLocalPrice();
   const [filters, setFilters] = useState(noFilters);
@@ -67,7 +69,7 @@ export default function WoodPicker(props: {
                     : "border border-border/70 bg-card/70 text-foreground/75 hover:border-foreground/30 hover:bg-card hover:text-foreground",
                 )}
               >
-                {type ?? tFilters("allTypes")}
+                {type ? catalogName(type, locale) : tFilters("allTypes")}
               </button>
             );
           })}
@@ -88,7 +90,7 @@ export default function WoodPicker(props: {
               <SelectItem value={ALL}>{tFilters("allOrigins")}</SelectItem>
               {origins.map((origin) => (
                 <SelectItem key={origin} value={origin}>
-                  {origin}
+                  {catalogName(origin, locale)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -181,11 +183,13 @@ export default function WoodPicker(props: {
                   </span>
                   <span className="flex flex-1 flex-col px-1.5 pt-2.5 pb-1.5">
                     <span className="text-[0.9375rem] leading-snug font-semibold text-foreground">
-                      {wood.name}
+                      {catalogName(wood.name, locale)}
                     </span>
                     <span className="mt-auto flex items-baseline justify-between gap-2 pt-1.5">
                       <span className="truncate text-[0.8125rem] text-muted-foreground">
-                        {wood.origin !== "Inconnu" ? wood.origin : null}
+                        {wood.origin !== "Inconnu"
+                          ? catalogName(wood.origin, locale)
+                          : null}
                       </span>
                       <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums">
                         {format(wood.price)}

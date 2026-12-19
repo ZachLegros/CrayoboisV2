@@ -81,6 +81,8 @@ Customers see orders placed while signed in, plus those whose `payer_email` matc
 
 Locales are `fr` (default) and `en`, always prefixed in the URL. Import `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next`, so the locale prefix is kept. Add UI strings to both `messages/fr.json` and `messages/en.json`.
 
+Materials and hardware are stored in French, and those names are also keys (cutouts, 3D models, filters, swatches). `lib/catalog-names.ts` translates them for display only: add the English of each new wood, model or finish there, or it shows in French.
+
 ### Images
 
 Admin uploads are resized with sharp, stored in the `image` table, and served by `/api/images/[id]` with a permanent cache. Never change an existing image row: save a new one. Next.js image optimization is off, because hosts meter it.

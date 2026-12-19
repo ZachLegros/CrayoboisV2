@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/PageHeader";
 import ProductThumb from "@/components/ProductThumb";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { productName } from "@/lib/catalog-names";
 import { cad } from "@/lib/currencyFormatter";
 import { getOrderProducts } from "@/lib/productUtils";
 import { formatDate } from "@/lib/utils";
@@ -90,7 +91,9 @@ export default function OrdersPage() {
                     {formatDate(order.created_at, locale)}
                   </p>
                   <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-foreground/85">
-                    {products.map(({ name }) => name).join(" + ")}
+                    {products
+                      .map((product) => productName(product, locale))
+                      .join(" + ")}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-border/70 pt-4 md:flex-col md:items-end md:gap-2.5 md:border-t-0 md:pt-0 md:pl-6">

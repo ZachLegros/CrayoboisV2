@@ -2,7 +2,7 @@
 
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import {
   LuArrowLeft,
@@ -43,6 +43,7 @@ export default function Checkout(props: { sessionId?: string }) {
   const [error, setError] = useState(false);
   const t = useTranslations("checkout");
   const tToast = useTranslations("toast");
+  const locale = useLocale();
 
   useEffect(() => {
     const handleErrors = (error: string) => {
@@ -79,6 +80,7 @@ export default function Checkout(props: { sessionId?: string }) {
             body: JSON.stringify({
               cart: cartState.items,
               shippingId: cartState.shipping.id,
+              locale,
             }),
             credentials: "same-origin",
           });

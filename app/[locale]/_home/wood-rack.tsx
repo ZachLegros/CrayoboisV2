@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useLocalPrice } from "@/components/LocalPrice";
 import { getGrainUrl } from "@/components/pen/grain";
+import { catalogName } from "@/lib/catalog-names";
 import { cn } from "@/lib/utils";
 import type { Wood } from "./hero";
 
@@ -29,6 +30,7 @@ export default function WoodRack(props: {
 }) {
   const { woods, index, onChange } = props;
   const t = useTranslations("home");
+  const locale = useLocale();
   const { format } = useLocalPrice();
   const railRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -194,7 +196,7 @@ export default function WoodRack(props: {
         aria-valuemin={1}
         aria-valuemax={woods.length}
         aria-valuenow={index + 1}
-        aria-valuetext={`${woods[index].name}, ${format(woods[index].price)}`}
+        aria-valuetext={`${catalogName(woods[index].name, locale)}, ${format(woods[index].price)}`}
         onKeyDown={onKeyDown}
         onScroll={onScroll}
         onWheel={takeOver}
@@ -219,8 +221,8 @@ export default function WoodRack(props: {
                 }}
                 type="button"
                 tabIndex={-1}
-                title={wood.name}
-                aria-label={wood.name}
+                title={catalogName(wood.name, locale)}
+                aria-label={catalogName(wood.name, locale)}
                 aria-current={selected ? "true" : undefined}
                 onClick={() => choose(i)}
                 className={cn(
