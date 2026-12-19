@@ -8,11 +8,16 @@ import { Link } from "@/i18n/navigation";
 import { sortByColor } from "@/lib/grain";
 import prisma from "@/lib/prisma";
 import Hero from "./_home/hero";
-import WorkshopVideo from "./_home/workshop-video";
+import ModelList from "./_home/model-list";
+import WoodTray from "./_home/wood-tray";
 
 export default async function HomePage() {
-  const [materials, products, t] = await Promise.all([
+  const [materials, hardwares, products, t] = await Promise.all([
     prisma.material.findMany({ where: { enabled: true } }).then(sortByColor),
+    prisma.hardware.findMany({
+      where: { enabled: true },
+      orderBy: [{ price: "asc" }, { name: "asc" }, { color: "asc" }],
+    }),
     prisma.product.findMany({
       where: { quantity: { gt: 0 } },
       orderBy: { price: "desc" },
@@ -23,19 +28,29 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero
-        woods={materials.map(({ id, name, origin, price, image }) => ({
-          id,
-          name,
-          origin,
-          price,
-          image,
-        }))}
-      />
+      <Hero />
+      {materials.length > 0 && (
+        <WoodTray
+          woods={materials.map(({ id, name, origin, price, image }) => ({
+            id,
+            name,
+            origin,
+            price,
+            image,
+          }))}
+        />
+      )}
+      {hardwares.length > 0 && <ModelList hardwares={hardwares} />}
 
       <section className="shell grid items-center gap-8 py-20 lg:grid-cols-12 lg:gap-14 lg:py-32">
-        <WorkshopVideo className="lg:col-span-7" />
-        <div className="lg:col-span-5">
+        <Image
+          src="/DSC01677.jpg"
+          alt={t("photoLabel")}
+          width={542}
+          height={363}
+          className="w-full max-w-[542px] rounded-sm lg:col-span-6"
+        />
+        <div className="lg:col-span-6">
           <h2 className="font-display text-3xl font-medium leading-tight lg:text-4xl">
             {t("workshopTitle")}
           </h2>
@@ -67,8 +82,6 @@ export default async function HomePage() {
                     alt=""
                     width={500}
                     height={500}
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    quality={80}
                     className="aspect-[4/5] w-full rounded-sm object-cover"
                   />
                   <span className="mt-3 block font-semibold decoration-ring decoration-2 underline-offset-4 group-hover:underline">

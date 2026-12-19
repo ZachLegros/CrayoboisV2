@@ -10,8 +10,9 @@ const nextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   images: {
-    // Every value used by a `quality` prop must be listed
-    qualities: [60, 70, 75, 80, 90],
+    // Serve the files as they are: the optimizer is metered by the host, and
+    // uploads are already resized
+    unoptimized: true,
   },
 };
 

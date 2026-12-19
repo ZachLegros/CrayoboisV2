@@ -34,7 +34,6 @@ export default function ProductThumb(props: {
         height={300}
         src={product.image}
         alt=""
-        quality={80}
         className={boxStyle}
       />
     );

@@ -50,7 +50,7 @@ A `Product` is prefabricated and has limited stock. A `CustomProduct` is one `Ma
 
 ### Pens and wood grain
 
-Custom products have no photo: `components/pen/Pen.tsx` draws them as SVG from a turned profile in `components/pen/models.ts`, wrapped in the grain of the chosen wood. It is used by the home page, the custom order page, the cart and the orders.
+Custom products have no photo: `components/pen/Pen.tsx` draws them as SVG from a turned profile in `components/pen/models.ts`, wrapped in the grain of the chosen wood. It is used by the custom order page, the cart and the orders. The home page shows the real photos of woods and hardware instead.
 
 - `/api/images/[id]/grain` cuts a strip of grain out of a material's photo (`lib/grain.ts`). It expects a blank lying diagonally on a white background, like the existing photos. Any other cutout, such as the recycled wood logo, becomes plain light brown wood.
 - Drawings are matched by keywords in `Hardware.name`, and metals by `Hardware.color`. When adding a hardware model, add its profile to `models.ts`; until then the model list shows its photo.
@@ -76,4 +76,6 @@ Locales are `fr` (default) and `en`, always prefixed in the URL. Import `Link`, 
 
 ### Images
 
-Admin uploads are resized with sharp, stored in the `image` table, and served by `/api/images/[id]` with a permanent cache. Never change an existing image row: save a new one.
+Admin uploads are resized with sharp, stored in the `image` table, and served by `/api/images/[id]` with a permanent cache. Never change an existing image row: save a new one. Next.js image optimization is off, because hosts meter it.
+
+Most wood and hardware photos are only 256 pixels wide: show them at about half that size. New uploads are kept at 1024.

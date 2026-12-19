@@ -59,7 +59,7 @@ export default function ProductDetails(props: { productId: string }) {
         errorToast();
       }
       // upload image
-      const url = await uploadImage(image, 500);
+      const url = await uploadImage(image, 1024);
       if (!url) {
         errorToast();
         return;

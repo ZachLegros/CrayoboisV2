@@ -41,7 +41,7 @@ export default function WorkshopVideo(props: { className?: string }) {
         ref={videoRef}
         className="aspect-video w-full object-cover"
         src="https://crayobois.s3.amazonaws.com/crayobois.mp4"
-        poster="/DSC01677.jpg"
+        poster="/workshop.jpg"
         preload="none"
         muted
         loop

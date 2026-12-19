@@ -23,11 +23,8 @@
   },
   "home": {
     "title": "Choisissez le bois,\non tourne le stylo.",
-    "intro": "Vincent Legros fabrique chaque stylo à la main, en Outaouais. Parcourez les {count} bois ci-dessous pour trouver le vôtre.",
-    "penLabel": "Aperçu d'un stylo en {wood}",
-    "woodPrice": "{price} pour le bois",
-    "makePen": "Créer un stylo avec ce bois",
-    "rackLabel": "Choisir un bois",
+    "intro": "Vincent Legros fabrique chaque stylo à la main dans son atelier, en Outaouais. Vous choisissez le bois et le modèle.",
+    "makePen": "Créer un stylo",
     "workshopTitle": "Du bloc de bois au stylo, dans un seul atelier",
     "workshopText": "Vincent perce le bloc, le monte sur le tour, puis le façonne à la gouge jusqu'à ce qu'il prenne la forme du stylo. Il ajoute ensuite la pointe, l'agrafe et le mécanisme que vous avez choisis. Le fil du bois change d'un bloc à l'autre: il n'y a pas deux stylos identiques.",
     "videoLabel": "Vincent perce et tourne un bloc de bois dans son atelier",
@@ -35,7 +32,12 @@
     "pauseVideo": "Mettre la vidéo en pause",
     "readyTitle": "Déjà faits, prêts à offrir",
     "readyText": "Des stylos, des portemines et des rasoirs qui n'attendent que vous.",
-    "readyLink": "Voir tous les articles"
+    "readyLink": "Voir tous les articles",
+    "photoLabel": "Vincent ponce une pièce sur le tour",
+    "woodsTitle": "{count, plural, one {# bois} other {# bois}} au choix",
+    "woodsHint": "Chaque photo montre un vrai bloc.",
+    "modelsTitle": "{count, plural, one {# modèle} other {# modèles}} à monter",
+    "modelsText": "Photographiés avec le même bois orangé. Le vôtre sera fait dans le bois que vous choisissez."
   },
   "products": {
     "title": "Prêts à offrir",

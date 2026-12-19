@@ -45,11 +45,9 @@ export default function ProductCard(props: { product: Product }) {
         <ImageWithLoading
           width={500}
           height={500}
-          sizes="(min-width: 1024px) 33vw, 50vw"
           src={product.image}
           alt=""
           className="aspect-square rounded-sm"
-          quality={80}
         />
       </button>
       <div className="mt-4 flex flex-auto flex-col gap-x-4 gap-y-3 xl:flex-row xl:justify-between">

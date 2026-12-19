@@ -41,7 +41,7 @@ export async function addNewMaterial({
   try {
     if (!(await isAdmin())) throw new Error("Not admin");
 
-    const url = await uploadImage(image, 256);
+    const url = await uploadImage(image, 1024);
     if (!url) throw new Error("Error uploading image");
 
     await prisma.material.create({

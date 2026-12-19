@@ -20,7 +20,6 @@ export default function ExpandImage(props: {
           width={500}
           height={500}
           className="aspect-square w-full"
-          quality={90}
         />
         <DialogTitle className="px-5 py-4 font-display text-lg font-medium">
           {alt}

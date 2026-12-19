@@ -128,18 +128,14 @@ export default function Pen(props: {
   finish?: Finish;
   // Describes the pen. Leave it out when the text next to it already does.
   label?: string;
-  // Plays the pen being cut from a square blank, once
-  turned?: boolean;
   className?: string;
 }) {
-  const { grain, finish = "chrome", label, turned, className } = props;
+  const { grain, finish = "chrome", label, className } = props;
   const model = props.model ?? defaultPenModel;
   const id = useId();
   const sections = placeSections(model);
   const wood = sections.filter((section) => section.material === "wood");
   const blankStart = wood[0].x;
-  const lastWood = wood[wood.length - 1];
-  const blankEnd = lastWood.x + lastWood.length;
 
   const paint: Paint = (material) => `url(#${id}-${material})`;
   const gradients = {
@@ -162,7 +158,7 @@ export default function Pen(props: {
     // biome-ignore lint/a11y/noSvgWithoutTitle: labelled, or hidden when there is no label
     <svg
       viewBox="-6 -80 1012 176"
-      className={cn("pen block h-auto w-full", turned && "pen-turned", className)}
+      className={cn("pen block h-auto w-full", className)}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       <defs>
@@ -202,47 +198,11 @@ export default function Pen(props: {
             <path d={outline(section)} />
           </clipPath>
         ))}
-        {turned && (
-          <>
-            <clipPath id={`${id}-cut`}>
-              <rect className="pen-cut" x={0} y={-90} width={1000} height={180} />
-            </clipPath>
-            <clipPath id={`${id}-uncut`}>
-              <rect className="pen-uncut" x={0} y={-90} width={1000} height={180} />
-            </clipPath>
-            <clipPath id={`${id}-blank`}>
-              <rect
-                x={blankStart}
-                y={-56}
-                width={blankEnd - blankStart}
-                height={112}
-              />
-            </clipPath>
-          </>
-        )}
       </defs>
 
       <ellipse cx={500} cy={72} rx={500} ry={20} fill={`url(#${id}-shadow)`} />
 
-      {turned && (
-        <g className="pen-blank" clipPath={`url(#${id}-uncut)`}>
-          <g clipPath={`url(#${id}-blank)`}>
-            <g className="pen-grain">
-              <Grain href={grain} x={blankStart} length={blankEnd - blankStart} />
-            </g>
-            <rect
-              x={0}
-              y={4}
-              width={1000}
-              height={60}
-              fill="#000"
-              fillOpacity={0.28}
-            />
-          </g>
-        </g>
-      )}
-
-      <g clipPath={turned ? `url(#${id}-cut)` : undefined}>
+      <g>
         {wood.map((section, i) => (
           <g key={section.x} clipPath={`url(#${id}-wood-${i})`}>
             {/* A new key replays the spin when the wood changes */}
@@ -261,11 +221,11 @@ export default function Pen(props: {
         ))}
       </g>
 
-      <g className="pen-front">
+      <g>
         <Head type={model.head} paint={paint} />
         {front.map(renderMetal)}
       </g>
-      <g className="pen-back">
+      <g>
         {back.map(renderMetal)}
         {model.buttons && (
           <rect

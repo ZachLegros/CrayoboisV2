@@ -23,11 +23,8 @@
   },
   "home": {
     "title": "You pick the wood,\nwe turn the pen.",
-    "intro": "Vincent Legros makes every pen by hand in Outaouais, Quebec. Run through the {count} woods below to find yours.",
-    "penLabel": "Preview of a pen in {wood}",
-    "woodPrice": "{price} for the wood",
-    "makePen": "Make a pen with this wood",
-    "rackLabel": "Choose a wood",
+    "intro": "Vincent Legros makes every pen by hand in his workshop in Outaouais, Quebec. You choose the wood and the model.",
+    "makePen": "Make a pen",
     "workshopTitle": "From a block of wood to a pen, in one workshop",
     "workshopText": "Vincent drills the block, mounts it on the lathe, then shapes it with a gouge until it becomes a pen. He then fits the tip, the clip and the mechanism you chose. The grain changes from one block to the next, so no two pens are the same.",
     "videoLabel": "Vincent drilling and turning a block of wood in his workshop",
@@ -35,7 +32,12 @@
     "pauseVideo": "Pause the video",
     "readyTitle": "Already made, ready to give",
     "readyText": "Pens, mechanical pencils and razors that only need an owner.",
-    "readyLink": "See all items"
+    "readyLink": "See all items",
+    "photoLabel": "Vincent working on a piece at the lathe",
+    "woodsTitle": "{count, plural, one {# wood} other {# woods}} to choose from",
+    "woodsHint": "Each photo shows a real block.",
+    "modelsTitle": "{count, plural, one {# model} other {# models}} to build",
+    "modelsText": "All photographed in the same orange wood. Yours is made in the wood you choose."
   },
   "products": {
     "title": "Ready-made",

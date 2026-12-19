@@ -239,34 +239,6 @@
   }
 }
 
-@layer components {
-  /* A wood blank lying flat: set --grain to a url() */
-  .grain {
-    background-image: var(--grain);
-    background-size: 100% 100%;
-    background-color: var(--muted);
-  }
-
-  /* The same blank standing up in the rack */
-  .stave {
-    container-type: size;
-    position: relative;
-    overflow: hidden;
-  }
-  .stave > .grain {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100cqh;
-    height: 100cqw;
-    /* Keep the grain's proportions while the stave widens */
-    background-size: 100% max(100%, 4rem);
-    background-position: center;
-    transform-origin: 0 0;
-    transform: translateX(100cqw) rotate(90deg);
-  }
-}
-
 /*
   Turning a pen. One turn of the barrel is 192 units: two strips of grain, one of
   them mirrored (see components/pen/Pen.tsx).
@@ -275,60 +247,9 @@
   animation: pen-turn 0.8s cubic-bezier(0.15, 0.7, 0.2, 1);
 }
 
-.pen-turned {
-  .pen-grain {
-    animation:
-      pen-spin 0.22s linear 7,
-      pen-spin 0.9s cubic-bezier(0.2, 0.6, 0.2, 1) 1.54s;
-  }
-  .pen-cut {
-    animation: pen-cut 1.5s cubic-bezier(0.5, 0, 0.4, 1) 0.25s both;
-  }
-  .pen-uncut {
-    animation: pen-uncut 1.5s cubic-bezier(0.5, 0, 0.4, 1) 0.25s both;
-  }
-  .pen-front {
-    animation: pen-fit-front 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.65s both;
-  }
-  .pen-back {
-    animation: pen-fit-back 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1.75s both;
-  }
-}
-
 @keyframes pen-turn {
   from {
     transform: translateY(-192px);
-  }
-}
-/* The strip only covers one turn, so each turn starts over where the last ended */
-@keyframes pen-spin {
-  from {
-    transform: translateY(-192px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes pen-cut {
-  from {
-    transform: translateX(-1000px);
-  }
-}
-@keyframes pen-uncut {
-  to {
-    transform: translateX(1000px);
-  }
-}
-@keyframes pen-fit-front {
-  from {
-    opacity: 0;
-    transform: translateX(-90px);
-  }
-}
-@keyframes pen-fit-back {
-  from {
-    opacity: 0;
-    transform: translateX(90px);
   }
 }
 
