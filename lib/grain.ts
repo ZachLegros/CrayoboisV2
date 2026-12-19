@@ -7,8 +7,8 @@ import prisma from "./prisma";
 // that the pen renderer can wrap around a barrel.
 
 const SIZE = 256;
-const WIDTH = 720;
-const HEIGHT = 128;
+const WIDTH = 1600;
+const HEIGHT = 277;
 const BACKGROUND = 238;
 
 type RGB = [number, number, number];
@@ -126,7 +126,8 @@ async function cropBlank(image: Buffer, subject: Subject) {
       width: Math.round(length * 0.8),
       height: Math.round(thickness * 0.68),
     })
-    .resize(WIDTH, HEIGHT, { fit: "fill" })
+    .resize(WIDTH, HEIGHT, { fit: "fill", kernel: "lanczos3" })
+    .sharpen({ sigma: 1.4, m1: 1, m2: 2.5 })
     .flatten({ background: "#fff" })
     .toColourspace("srgb")
     .raw()
@@ -160,12 +161,12 @@ function plainGrain(color: RGB) {
   const pixels = Buffer.alloc(WIDTH * HEIGHT * 3);
   for (let y = 0; y < HEIGHT; y++)
     for (let x = 0; x < WIDTH; x++) {
-      const wave = y + 5 * Math.sin(x / 150) + 2 * Math.sin(x / 47);
+      const wave = (y + 11 * Math.sin(x / 333) + 4 * Math.sin(x / 104)) / 2.1;
       const shade =
         1 +
         0.1 * Math.sin(wave / 2.3) +
         0.07 * Math.sin(wave / 0.9 + 2) +
-        0.06 * Math.sin(wave / 7.1 + x / 300);
+        0.06 * Math.sin(wave / 7.1 + x / 667);
       for (let c = 0; c < 3; c++)
         pixels[(y * WIDTH + x) * 3 + c] = Math.max(
           0,

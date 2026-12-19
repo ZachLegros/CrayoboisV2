@@ -50,11 +50,11 @@ A `Product` is prefabricated and has limited stock. A `CustomProduct` is one `Ma
 
 ### Pens and wood grain
 
-Custom products have no photo: `components/pen/Pen.tsx` draws them as SVG from a turned profile in `components/pen/models.ts`, wrapped in the grain of the chosen wood. It is used by the custom order page, the cart and the orders. The home page shows the real photos of woods and hardware instead.
+Custom products have no photo: `components/pen/Pen.tsx` shows the photo of the hardware with its wood replaced by the grain of the chosen one. It is used by the home page, the custom order page, the cart and the orders.
 
+- The hardware cutouts are in `public/hardware`, named after `Hardware.name` and `Hardware.color`, with the outline of the wood in `components/pen/cutouts.json`. Hardware without a cutout, such as a new or renamed one, shows its plain photo instead.
 - `/api/images/[id]/grain` cuts a strip of grain out of a material's photo (`lib/grain.ts`). It expects a blank lying diagonally on a white background, like the existing photos. Any other cutout, such as the recycled wood logo, becomes plain light brown wood.
-- Drawings are matched by keywords in `Hardware.name`, and metals by `Hardware.color`. When adding a hardware model, add its profile to `models.ts`; until then the model list shows its photo.
-- Changing how the grain is rendered needs a new URL, because the result is cached permanently.
+- The strips are cached permanently: when changing how the grain is rendered, change the version in `components/pen/grain.ts`.
 
 ### Design
 
@@ -78,4 +78,4 @@ Locales are `fr` (default) and `en`, always prefixed in the URL. Import `Link`, 
 
 Admin uploads are resized with sharp, stored in the `image` table, and served by `/api/images/[id]` with a permanent cache. Never change an existing image row: save a new one. Next.js image optimization is off, because hosts meter it.
 
-Most wood and hardware photos are only 256 pixels wide: show them at about half that size. New uploads are kept at 1024.
+Wood and hardware photos are 1024 pixels wide, but most were upscaled from 256: do not show them larger than about 500.

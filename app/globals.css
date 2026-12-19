@@ -239,8 +239,31 @@
   }
 }
 
+@layer components {
+  /* A wood blank standing up in the rack: set --grain to a url() */
+  .stave {
+    container-type: size;
+    position: relative;
+    overflow: hidden;
+  }
+  .stave > .grain {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100cqh;
+    height: 100cqw;
+    background-color: var(--muted);
+    background-image: var(--grain);
+    /* Always in proportion, and the same size while the stave widens */
+    background-size: auto max(100%, 5rem);
+    background-position: center;
+    transform-origin: 0 0;
+    transform: translateX(100cqw) rotate(90deg);
+  }
+}
+
 /*
-  Turning a pen. One turn of the barrel is 192 units: two strips of grain, one of
+  Turning a pen. One turn of the barrel is 288 units: two strips of grain, one of
   them mirrored (see components/pen/Pen.tsx).
 */
 .pen-grain {
@@ -249,7 +272,7 @@
 
 @keyframes pen-turn {
   from {
-    transform: translateY(-192px);
+    transform: translateY(-288px);
   }
 }
 

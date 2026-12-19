@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ExpandImage from "@/components/ExpandImage";
 import { useLocalPrice } from "@/components/LocalPrice";
 import { getGrainUrl } from "@/components/pen/grain";
-import { findPenModel, getFinish } from "@/components/pen/models";
 import Pen from "@/components/pen/Pen";
 import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
@@ -92,8 +91,7 @@ export default function Bench(props: {
           <div className="mx-auto max-w-5xl pt-2 short:max-w-2xl">
             <Pen
               grain={getGrainUrl(material.image)}
-              model={findPenModel(hardware.name)}
-              finish={getFinish(hardware.color)}
+              hardware={hardware}
               label={t("previewLabel", { name })}
             />
           </div>

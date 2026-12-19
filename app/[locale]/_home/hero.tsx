@@ -1,28 +1,68 @@
+"use client";
+
+import type { Hardware, Material } from "@prisma/client";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useLocalPrice } from "@/components/LocalPrice";
+import { getGrainUrl } from "@/components/pen/grain";
+import Pen from "@/components/pen/Pen";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import WorkshopVideo from "./workshop-video";
+import WoodRack from "./wood-rack";
 
-export default function Hero() {
+export type Wood = Pick<Material, "id" | "name" | "origin" | "price" | "image">;
+
+export default function Hero(props: { woods: Wood[]; hardware: Hardware }) {
+  const { woods, hardware } = props;
   const t = useTranslations("home");
+  const { format } = useLocalPrice();
+  const [index, setIndex] = useState(Math.floor(woods.length * 0.24));
+  const wood = woods.at(index);
 
   return (
-    <section className="shell grid items-center gap-x-14 gap-y-8 pt-6 pb-16 lg:grid-cols-2 lg:py-16">
-      <div>
-        <h1 className="whitespace-pre-line font-display text-[clamp(2.4rem,4.3vw,4rem)] font-medium leading-[1.02] tracking-[-0.03em]">
+    <section className="flex min-h-[calc(100svh-4rem)] flex-col">
+      <div className="shell grid gap-x-12 gap-y-4 pt-6 lg:grid-cols-12 lg:items-end lg:pt-10">
+        <h1 className="whitespace-pre-line font-display text-[clamp(2.4rem,min(6.2vw,10.5svh),5.75rem)] font-medium leading-[0.98] tracking-[-0.03em] lg:col-span-8">
           {t("title")}
         </h1>
-        <p className="mt-5 max-w-md text-lg leading-snug lg:mt-7">{t("intro")}</p>
-        <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
-          <Button size="lg" asChild>
-            <Link href="/custom-order">{t("makePen")}</Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link href="/products">{t("readyLink")}</Link>
-          </Button>
-        </div>
+        <p className="max-w-md text-lg leading-snug lg:col-span-4 lg:pb-2">
+          {t("intro", { count: woods.length })}
+        </p>
       </div>
-      <WorkshopVideo />
+
+      {wood && (
+        <>
+          <div className="my-auto overflow-hidden py-6">
+            {/* Larger than the screen on phones, so that the grain stays visible */}
+            <div className="ml-4 w-[155vw] sm:mx-auto sm:w-[94vw] sm:max-w-[100rem]">
+              <Pen
+                grain={getGrainUrl(wood.image)}
+                hardware={hardware}
+                label={t("penLabel", { wood: wood.name })}
+              />
+            </div>
+          </div>
+
+          <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-5">
+            <div className="min-h-14">
+              <p className="font-display text-xl font-medium lg:text-2xl">
+                {wood.name}
+              </p>
+              <p className="text-muted-foreground">
+                {wood.origin !== "Inconnu" && `${wood.origin}, `}
+                {t("woodPrice", { price: format(wood.price) })}
+              </p>
+            </div>
+            <Button size="lg" className="w-full sm:w-auto" asChild>
+              <Link href={`/custom-order?wood=${wood.id}&model=${hardware.id}`}>
+                {t("makePen")}
+              </Link>
+            </Button>
+          </div>
+
+          <WoodRack woods={woods} index={index} onChange={setIndex} />
+        </>
+      )}
     </section>
   );
 }

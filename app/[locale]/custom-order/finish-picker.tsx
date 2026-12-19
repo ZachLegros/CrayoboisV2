@@ -1,11 +1,18 @@
 import type { Hardware } from "@prisma/client";
 import { useTranslations } from "next-intl";
-import { finishStops, getFinish } from "@/components/pen/models";
 import { cn } from "@/lib/utils";
 
+// Colors are free text typed in the admin, so look for keywords. Chrome otherwise.
+const metals: [RegExp, string[]][] = [
+  [/\bor\b|gold|doré/i, ["#d3a743", "#fff2c0", "#d6a437", "#76500f"]],
+  [/bronze|cuivre/i, ["#6f6343", "#bcae84", "#695d3c", "#2a2413"]],
+  [/métallique|noir/i, ["#59646a", "#b0bbc0", "#545f65", "#1b2124"]],
+];
+const chrome = ["#c3ccd0", "#ffffff", "#b9c3c7", "#56636a"];
+
 const getMetal = (color: string) => {
-  const stops = finishStops[getFinish(color)];
-  return `linear-gradient(160deg, ${stops[1]}, ${stops[2]} 35%, ${stops[3]} 55%, ${stops[4]})`;
+  const stops = metals.find(([name]) => name.test(color))?.[1] ?? chrome;
+  return `linear-gradient(160deg, ${stops[0]}, ${stops[1]} 35%, ${stops[2]} 55%, ${stops[3]})`;
 };
 
 export default function FinishPicker(props: {

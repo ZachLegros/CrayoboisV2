@@ -8,15 +8,14 @@ import { Link } from "@/i18n/navigation";
 import { sortByColor } from "@/lib/grain";
 import prisma from "@/lib/prisma";
 import Hero from "./_home/hero";
-import ModelList from "./_home/model-list";
-import WoodTray from "./_home/wood-tray";
+import WorkshopVideo from "./_home/workshop-video";
 
 export default async function HomePage() {
   const [materials, hardwares, products, t] = await Promise.all([
     prisma.material.findMany({ where: { enabled: true } }).then(sortByColor),
     prisma.hardware.findMany({
       where: { enabled: true },
-      orderBy: [{ price: "asc" }, { name: "asc" }, { color: "asc" }],
+      orderBy: { price: "asc" },
     }),
     prisma.product.findMany({
       where: { quantity: { gt: 0 } },
@@ -26,11 +25,16 @@ export default async function HomePage() {
     getTranslations("home"),
   ]);
 
+  // The gold Cigar looks best at this size
+  const hardware =
+    hardwares.find(({ name, color }) => name === "Cigar" && color === "Or") ??
+    hardwares.at(0);
+
   return (
     <>
-      <Hero />
-      {materials.length > 0 && (
-        <WoodTray
+      {hardware && (
+        <Hero
+          hardware={hardware}
           woods={materials.map(({ id, name, origin, price, image }) => ({
             id,
             name,
@@ -40,17 +44,10 @@ export default async function HomePage() {
           }))}
         />
       )}
-      {hardwares.length > 0 && <ModelList hardwares={hardwares} />}
 
       <section className="shell grid items-center gap-8 py-20 lg:grid-cols-12 lg:gap-14 lg:py-32">
-        <Image
-          src="/DSC01677.jpg"
-          alt={t("photoLabel")}
-          width={542}
-          height={363}
-          className="w-full max-w-[542px] rounded-sm lg:col-span-6"
-        />
-        <div className="lg:col-span-6">
+        <WorkshopVideo className="lg:col-span-7" />
+        <div className="lg:col-span-5">
           <h2 className="font-display text-3xl font-medium leading-tight lg:text-4xl">
             {t("workshopTitle")}
           </h2>

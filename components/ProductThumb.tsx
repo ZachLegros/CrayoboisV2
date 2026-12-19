@@ -3,10 +3,9 @@ import { isCustomProductWithComponents, isProduct } from "@/lib/productUtils";
 import { cn } from "@/lib/utils";
 import ImageWithLoading from "./ImageWithLoading";
 import { getGrainUrl } from "./pen/grain";
-import { findPenModel, getFinish } from "./pen/models";
 import Pen from "./pen/Pen";
 
-// A photo for ready-made products, a drawing for custom ones
+// A photo for ready-made products, a preview for custom ones
 export default function ProductThumb(props: {
   product: DbProduct;
   className?: string;
@@ -20,8 +19,7 @@ export default function ProductThumb(props: {
       <div className={cn("flex items-center justify-center bg-card", boxStyle)}>
         <Pen
           grain={getGrainUrl(material.image)}
-          model={findPenModel(hardware.name)}
-          finish={getFinish(hardware.color)}
+          hardware={hardware}
           className="w-[98%] shrink-0 -rotate-[28deg]"
         />
       </div>
