@@ -15,11 +15,13 @@ import { getGrainUrl } from "@/components/pen/grain";
 import { cn } from "@/lib/utils";
 import type { Wood } from "./hero";
 
-const clampIndex = (v: number, last: number) => Math.min(Math.max(v, 0), last);
+// Without a scroll event for this long, the rack is at rest
+const REST = 140;
+// How far a released drag coasts, in seconds at its last speed
+const COAST = 0.22;
 
-// Every wood standing side by side in a display rack. Behaves like a slider:
-// drag with the mouse (with inertia), swipe natively on touch, click a blank,
-// or use the arrow keys, Home/End and PageUp/PageDown.
+// Every wood side by side as a large sample, with the chosen one in the middle and the
+// others fading away. Behaves like a slider: drag, swipe, click, or use the arrow keys.
 export default function WoodRack(props: {
   woods: Wood[];
   index: number;
@@ -28,314 +30,163 @@ export default function WoodRack(props: {
   const { woods, index, onChange } = props;
   const t = useTranslations("home");
   const { format } = useLocalPrice();
-  const sliderRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const restTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The rack is moving to a wood that is already chosen
+  const centering = useRef(false);
+  const drag = useRef<{
+    startX: number;
+    startScroll: number;
+    moved: boolean;
+    lastX: number;
+    lastTime: number;
+    speed: number;
+  } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const last = woods.length - 1;
 
+  const center = useCallback((i: number, smooth: boolean) => {
+    const rail = railRef.current;
+    const item = itemRefs.current[i];
+    if (!rail || !item) return;
+    const left = item.offsetLeft + item.offsetWidth / 2 - rail.clientWidth / 2;
+    if (Math.abs(left - rail.scrollLeft) < 1) return;
+    centering.current = true;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rail.scrollTo({ left, behavior: smooth && !still ? "smooth" : "instant" });
+  }, []);
+
+  const choose = (next: number) => {
+    const i = Math.min(Math.max(next, 0), last);
+    if (i !== index) onChange(i);
+    center(i, true);
+  };
+
+  // The wood nearest the middle once the rack has scrolled to a position
+  const nearest = (scrollLeft: number) => {
+    const middle = scrollLeft + (railRef.current?.clientWidth ?? 0) / 2;
+    let best = 0;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    itemRefs.current.forEach((item, i) => {
+      if (!item) return;
+      const distance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    });
+    return best;
+  };
+
+  // Keep the chosen wood in the middle, from the first paint and when resized
   const indexRef = useRef(index);
   indexRef.current = index;
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
-
-  const [dragging, setDragging] = useState(false);
-  const programmatic = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const drag = useRef<{
-    active: boolean;
-    pointerId: number | null;
-    startX: number;
-    moved: boolean;
-    vel: number;
-    lastX: number;
-    lastT: number;
-    edgeDir: number;
-  }>({
-    active: false,
-    pointerId: null,
-    startX: 0,
-    moved: false,
-    vel: 0,
-    lastX: 0,
-    lastT: 0,
-    edgeDir: 0,
-  });
-  const raf = useRef(0);
-
-  const select = useCallback(
-    (next: number) => {
-      const clamped = clampIndex(next, last);
-      if (clamped !== indexRef.current) {
-        indexRef.current = clamped;
-        onChangeRef.current(clamped);
-      }
-    },
-    [last],
-  );
-
-  const centerOf = useCallback((i: number) => {
-    const el = itemRefs.current[i];
-    return el ? el.offsetLeft + el.offsetWidth / 2 : 0;
-  }, []);
-
-  // Scroll the rail so the chosen blank sits in the middle of the viewport
-  const scrollToIndex = useCallback(
-    (i: number, smooth: boolean) => {
-      const slider = sliderRef.current;
-      if (!slider) return;
-      const target = Math.round(centerOf(i) - slider.clientWidth / 2);
-      const max = slider.scrollWidth - slider.clientWidth;
-      const left = Math.min(Math.max(target, 0), Math.max(0, max));
-      if (programmatic.current !== undefined) clearTimeout(programmatic.current);
-      programmatic.current = setTimeout(
-        () => {
-          programmatic.current = undefined;
-        },
-        smooth ? 620 : 450,
-      );
-      if (smooth) slider.scrollTo({ left, behavior: "smooth" });
-      else slider.scrollLeft = left;
-    },
-    [centerOf],
-  );
-
-  // Native touch / wheel scrolling: once the rail comes to rest, pick whichever
-  // blank sits nearest the middle. Debounced so momentum never feeds back into
-  // the auto-centering below.
-  const scrollSettle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const onScroll = useCallback(() => {
-    if (programmatic.current !== undefined || drag.current.active) return;
-    if (scrollSettle.current !== undefined) clearTimeout(scrollSettle.current);
-    scrollSettle.current = setTimeout(() => {
-      scrollSettle.current = undefined;
-      const slider = sliderRef.current;
-      if (!slider || drag.current.active) return;
-      const mid = slider.scrollLeft + slider.clientWidth / 2;
-      let best = 0;
-      let bestDist = Number.POSITIVE_INFINITY;
-      for (let i = 0; i <= last; i++) {
-        const d = Math.abs(centerOf(i) - mid);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      }
-      select(best);
-    }, 140);
-  }, [centerOf, last, select]);
-
-  // Keyboard selection also keeps the blank centered
-  const selectAndCenter = useCallback(
-    (next: number) => {
-      const clamped = clampIndex(next, last);
-      select(clamped);
-      scrollToIndex(clamped, true);
-    },
-    [last, scrollToIndex, select],
-  );
-
-  // Start with the chosen blank in the middle of the rail
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      scrollToIndex(indexRef.current, false);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [scrollToIndex]);
-
-  // When the index changes from the outside (buttons, parent), recenter it
-  const prevIndex = useRef(index);
-  useEffect(() => {
-    if (prevIndex.current === index) return;
-    prevIndex.current = index;
-    if (drag.current.active) return;
-    scrollToIndex(index, true);
-  }, [index, scrollToIndex]);
-
-  // Chip nearest to a client X position while dragging with the mouse
-  const indexAtClientX = useCallback(
-    (clientX: number) => {
-      const slider = sliderRef.current;
-      if (!slider) return indexRef.current;
-      const x = clientX - slider.getBoundingClientRect().left + slider.scrollLeft;
-      let best = 0;
-      let bestDist = Number.POSITIVE_INFINITY;
-      for (let i = 0; i <= last; i++) {
-        const d = Math.abs(centerOf(i) - x);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      }
-      return best;
-    },
-    [centerOf, last],
-  );
-
-  // Auto-scroll while the pointer rests near an edge, then coast after release
-  const runLoop = useCallback(() => {
-    cancelAnimationFrame(raf.current);
-    let prev = performance.now();
-    const step = (now: number) => {
-      const slider = sliderRef.current;
-      if (!slider) return;
-      const dt = Math.min(0.05, (now - prev) / 1000);
-      prev = now;
-      const d = drag.current;
-      if (d.active) {
-        // Mouse drag: keep dragging the pointer position across the rail
-        if (d.edgeDir !== 0) {
-          slider.scrollLeft += d.edgeDir * 720 * dt;
-        }
-        d.vel *= Math.exp(-dt * 6);
-        raf.current = requestAnimationFrame(step);
-        return;
-      }
-      // Released: coast from where the pointer left off
-      if (Math.abs(d.vel) < 8) return;
-      slider.scrollLeft += d.vel * dt;
-      d.vel *= Math.exp(-dt * 3.6);
-      const atStart = slider.scrollLeft <= 0;
-      const atEnd = slider.scrollLeft >= slider.scrollWidth - slider.clientWidth - 1;
-      if ((atStart && d.vel < 0) || (atEnd && d.vel > 0)) return;
-      raf.current = requestAnimationFrame(step);
+    const rail = railRef.current;
+    if (!rail) return;
+    const observer = new ResizeObserver(() => center(indexRef.current, false));
+    observer.observe(rail);
+    return () => {
+      observer.disconnect();
+      clearTimeout(restTimer.current);
     };
-    raf.current = requestAnimationFrame(step);
-  }, []);
+  }, [center]);
 
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(raf.current);
-      if (programmatic.current !== undefined) clearTimeout(programmatic.current);
-      if (scrollSettle.current !== undefined) clearTimeout(scrollSettle.current);
-    },
-    [],
-  );
+  // Chosen from outside of the rack
+  const centered = useRef(index);
+  useEffect(() => {
+    if (centered.current === index) return;
+    centered.current = index;
+    center(index, true);
+  }, [center, index]);
 
+  const onScroll = () => {
+    clearTimeout(restTimer.current);
+    restTimer.current = setTimeout(() => {
+      if (drag.current) return;
+      if (centering.current) centering.current = false;
+      else if (railRef.current) choose(nearest(railRef.current.scrollLeft));
+    }, REST);
+  };
+
+  // The visitor takes over from a move in progress
+  const takeOver = () => {
+    centering.current = false;
+  };
+
+  // Touch screens scroll the rack natively
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    takeOver();
     if (event.pointerType !== "mouse" || event.button !== 0) return;
-    const d = drag.current;
-    d.active = true;
-    d.pointerId = event.pointerId;
-    d.startX = event.clientX;
-    d.moved = false;
-    d.vel = 0;
-    d.lastX = event.clientX;
-    d.lastT = performance.now();
-    d.edgeDir = 0;
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {}
-    setDragging(true);
-    runLoop();
+    drag.current = {
+      startX: event.clientX,
+      startScroll: event.currentTarget.scrollLeft,
+      moved: false,
+      lastX: event.clientX,
+      lastTime: event.timeStamp,
+      speed: 0,
+    };
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d.active || event.pointerId !== d.pointerId) return;
-    const slider = sliderRef.current;
-    if (!slider) return;
-    const dx = event.clientX - d.lastX;
-    if (Math.abs(event.clientX - d.startX) > 4) d.moved = true;
-    const now = performance.now();
-    const dt = Math.max(0.004, (now - d.lastT) / 1000);
-    d.vel = d.vel * 0.65 + (dx / dt) * 0.35;
-    d.lastX = event.clientX;
-    d.lastT = now;
-    const rect = slider.getBoundingClientRect();
-    const edge = 56;
-    d.edgeDir =
-      event.clientX < rect.left + edge
-        ? -1
-        : event.clientX > rect.right - edge
-          ? 1
-          : 0;
-    if (d.moved) select(indexAtClientX(event.clientX));
-  };
-
-  const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d.active || event.pointerId !== d.pointerId) return;
-    d.active = false;
-    d.pointerId = null;
-    d.edgeDir = 0;
-    setDragging(false);
-    // Coast and center on the resting blank
-    if (Math.abs(d.vel) > 60) {
-      runLoop();
-      const stop = () => {
-        const slider = sliderRef.current;
-        if (slider && !d.active) {
-          const mid = slider.scrollLeft + slider.clientWidth / 2;
-          let best = indexRef.current;
-          let bestDist = Number.POSITIVE_INFINITY;
-          for (let i = 0; i <= last; i++) {
-            const dist = Math.abs(centerOf(i) - mid);
-            if (dist < bestDist) {
-              bestDist = dist;
-              best = i;
-            }
-          }
-          select(best);
-          scrollToIndex(best, true);
-        }
-      };
-      const check = () => {
-        if (d.active) return;
-        if (Math.abs(d.vel) < 12) {
-          stop();
-          return;
-        }
-        requestAnimationFrame(check);
-      };
-      requestAnimationFrame(check);
-    } else {
-      const at = indexAtClientX(event.clientX);
-      select(at);
-      scrollToIndex(at, true);
+    if (!d) return;
+    // Released outside of the rack before the drag started
+    if (event.buttons === 0) {
+      drag.current = null;
+      return;
     }
+    const distance = event.clientX - d.startX;
+    if (!d.moved) {
+      if (Math.abs(distance) < 5) return;
+      d.moved = true;
+      // Only now: a captured pointer would not click the samples
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setDragging(true);
+    }
+    const elapsed = Math.max(event.timeStamp - d.lastTime, 1) / 1000;
+    d.speed = d.speed * 0.6 + ((event.clientX - d.lastX) / elapsed) * 0.4;
+    d.lastX = event.clientX;
+    d.lastTime = event.timeStamp;
+    event.currentTarget.scrollTo({
+      left: d.startScroll - distance,
+      behavior: "instant",
+    });
   };
 
-  const handleKeyDown = (event: KeyboardEvent) => {
+  const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    setDragging(false);
+    // A pause before letting go cancels the momentum
+    const speed = event.timeStamp - d.lastTime > 80 ? 0 : d.speed;
+    choose(nearest(event.currentTarget.scrollLeft - speed * COAST));
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
     const targets: Record<string, number> = {
-      ArrowRight: indexRef.current + 1,
-      ArrowUp: indexRef.current + 1,
-      ArrowLeft: indexRef.current - 1,
-      ArrowDown: indexRef.current - 1,
-      PageUp: indexRef.current + 5,
-      PageDown: indexRef.current - 5,
+      ArrowRight: index + 1,
+      ArrowUp: index + 1,
+      ArrowLeft: index - 1,
+      ArrowDown: index - 1,
+      PageUp: index + 5,
+      PageDown: index - 5,
       Home: 0,
       End: last,
     };
     if (!(event.key in targets)) return;
     event.preventDefault();
-    selectAndCenter(targets[event.key]);
+    choose(targets[event.key]);
   };
 
   return (
-    <div className="relative">
-      <div className="shell flex items-center justify-between pb-2 text-xs text-muted-foreground">
-        <span className="font-semibold tracking-[0.12em] text-foreground/70 uppercase">
-          {t("rackLabel")}
-        </span>
-        <span className="hidden items-center gap-1.5 sm:inline-flex">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M8 7l-5 5 5 5" />
-            <path d="M16 7l5 5-5 5" />
-          </svg>
-          {t("rackHint")}
-        </span>
-      </div>
-
+    <div className="[--sample:clamp(6.5rem,16svh,10rem)]">
+      {/* The mask belongs to the rail and not to its content: it stays still while
+          the woods scroll, and needs no color to match the background */}
       <div
-        ref={sliderRef}
+        ref={railRef}
         role="slider"
         tabIndex={0}
         aria-label={t("rackLabel")}
@@ -344,28 +195,20 @@ export default function WoodRack(props: {
         aria-valuemax={woods.length}
         aria-valuenow={index + 1}
         aria-valuetext={`${woods[index].name}, ${format(woods[index].price)}`}
-        onKeyDown={handleKeyDown}
+        onKeyDown={onKeyDown}
         onScroll={onScroll}
+        onWheel={takeOver}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
         className={cn(
-          "group/rack relative touch-pan-x overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-[-2px] [&::-webkit-scrollbar]:hidden",
-          dragging ? "cursor-grabbing select-none" : "cursor-grab",
+          "group/rack relative overflow-x-auto overscroll-x-contain outline-none select-none [--fade:12%] [mask-image:linear-gradient(to_right,transparent,#000_var(--fade),#000_calc(100%-var(--fade)),transparent)] [scrollbar-width:none] sm:[--fade:28%] [&::-webkit-scrollbar]:hidden",
+          dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        {/* fade edges so blanks slide in and out of the light */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 bg-gradient-to-r from-background to-transparent lg:block"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 bg-gradient-to-l from-background to-transparent lg:block"
-        />
-
-        <div className="flex snap-x snap-proximity items-end gap-2.5 px-5 pt-10 pb-5 lg:gap-3.5 lg:px-10">
+        {/* The side padding lets the first and last woods reach the middle */}
+        <div className="flex w-max gap-4 px-[calc(50vw-3.5rem)] pt-4 pb-6 lg:gap-5 lg:px-[calc(50vw-4rem)]">
           {woods.map((wood, i) => {
             const selected = i === index;
             return (
@@ -376,49 +219,21 @@ export default function WoodRack(props: {
                 }}
                 type="button"
                 tabIndex={-1}
-                aria-label={`${wood.name} — ${format(wood.price)}`}
+                title={wood.name}
+                aria-label={wood.name}
                 aria-current={selected ? "true" : undefined}
-                onClick={() => {
-                  if (drag.current.moved) return;
-                  selectAndCenter(i);
-                }}
+                onClick={() => choose(i)}
                 className={cn(
-                  "relative shrink-0 snap-center rounded-[14px] transition-[transform,height,width] duration-300 ease-out focus-visible:outline-offset-4",
-                  "w-14 xs:w-16 lg:w-[4.25rem]",
-                  selected
-                    ? "-translate-y-0.5 h-[7.5rem] lg:h-[7.75rem]"
-                    : "h-[5rem] lg:h-[5.25rem]",
+                  "group/sample w-28 shrink-0 lg:w-32",
+                  dragging ? "cursor-grabbing" : "cursor-pointer",
                 )}
               >
-                {/* Name + price tag above the raised blank */}
                 <span
                   className={cn(
-                    "pointer-events-none absolute -top-10 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-ring/30 bg-cream px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-foreground shadow-[0_10px_22px_-14px_rgb(56_36_16/0.6)] transition-all duration-300",
+                    "stave block h-(--sample) w-full rounded-lg transition-[translate,box-shadow] duration-300 ease-out",
                     selected
-                      ? "translate-y-0 opacity-100"
-                      : "pointer-events-none translate-y-1.5 opacity-0 group-hover/rack:opacity-0",
-                  )}
-                >
-                  <span className="max-w-36 truncate">{wood.name}</span>
-                  <span className="text-ring tabular-nums">
-                    {format(wood.price)}
-                  </span>
-                </span>
-                {/* Little stem linking the tag to the selected blank */}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "pointer-events-none absolute -top-1.5 left-1/2 size-2 -translate-x-1/2 rotate-45 border-r border-b border-ring/30 bg-cream transition-opacity duration-300",
-                    selected ? "opacity-100" : "opacity-0",
-                  )}
-                />
-
-                <span
-                  className={cn(
-                    "stave block h-full w-full rounded-[14px] transition-[box-shadow,transform] duration-300",
-                    selected
-                      ? "shadow-[0_18px_30px_-16px_rgb(56_36_16/0.75)] ring-2 ring-ring ring-offset-2 ring-offset-background"
-                      : "shadow-[0_10px_18px_-14px_rgb(56_36_16/0.6)] ring-1 ring-black/10 ring-inset hover:-translate-y-0.5",
+                      ? "-translate-y-1.5 shadow-[0_16px_22px_-14px_rgb(56_36_16/0.8)] ring-[3px] ring-ring ring-offset-2 ring-offset-background group-focus-visible/rack:ring-[5px]"
+                      : "shadow-[0_8px_14px_-10px_rgb(56_36_16/0.6)] group-hover/sample:-translate-y-1",
                   )}
                   style={
                     {
@@ -428,13 +243,6 @@ export default function WoodRack(props: {
                 >
                   <span className="grain" />
                 </span>
-                {/* Soft top light on every blank */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[14px] bg-gradient-to-b from-white/25 via-transparent to-black/25 mix-blend-soft-light"
-                />
-                {/* Wide invisible hit area so blanks are easy to grab */}
-                <span aria-hidden className="absolute inset-x-[-5px] inset-y-0" />
               </button>
             );
           })}

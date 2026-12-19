@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { LatheRings } from "@/components/LatheRings";
 import LocalPrice from "@/components/LocalPrice";
 import Reveal from "@/components/motion/Reveal";
+import { findKit } from "@/components/three/kits";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { sortByColor } from "@/lib/grain";
@@ -17,6 +18,9 @@ const STEPS = [
   { n: "02", title: "step2Title", text: "step2Text" },
   { n: "03", title: "step3Title", text: "step3Text" },
 ] as const;
+
+const randomIndex = (length: number) => Math.floor(Math.random() * length);
+const pickRandom = <T,>(items: T[]) => items.at(randomIndex(items.length));
 
 export default async function HomePage() {
   const [materials, hardwares, products, t] = await Promise.all([
@@ -33,22 +37,18 @@ export default async function HomePage() {
     getTranslations("home"),
   ]);
 
-  // The gold Cigar shows the turned wood best on the hero stage
-  const hardware =
-    hardwares.find(({ name, color }) => name === "Cigar" && color === "Or") ??
-    hardwares.at(0);
-
-  const hardwoodHardware = hardwares.filter(({ name }) =>
-    ["Cigar", "Classique rond", "Classique plat", "Européen"].includes(name),
+  // Every visit opens on another pen, chosen here so that the browser renders the
+  // same one. Only the pens that have a 3D model: no razors or mechanical pencils.
+  const pens = hardwares.filter(
+    (hardware) => findKit(hardware) && !/portemine/i.test(hardware.name),
   );
-  const handmadeShare =
-    hardwoodHardware.length > 0
-      ? Math.round(
-          (hardwoodHardware.filter(({ quantity }) => quantity > 0).length /
-            hardwoodHardware.length) *
-            100,
-        )
-      : 100;
+  const hardware = pickRandom(pens) ?? hardwares.at(0);
+  // Away from the ends of the rack, which would leave half of it empty
+  const margin = Math.min(5, Math.floor((materials.length - 1) / 2));
+  const initialIndex = Math.max(
+    0,
+    margin + randomIndex(materials.length - margin * 2),
+  );
 
   const marqueeItems = t("marquee")
     .split("—")
@@ -61,7 +61,7 @@ export default async function HomePage() {
       {hardware && (
         <Hero
           hardware={hardware}
-          handmadeShare={handmadeShare}
+          initialIndex={initialIndex}
           woods={materials.map(({ id, name, origin, price, image }) => ({
             id,
             name,
