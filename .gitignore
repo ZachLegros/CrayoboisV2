@@ -42,3 +42,7 @@ data/*
 certificates
 *.backup
 !.env.example
+
+# Agent skills, downloaded on each computer
+/.agents/
+/.claude/skills/
