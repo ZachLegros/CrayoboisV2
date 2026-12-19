@@ -1,28 +1,48 @@
 export const dynamic = "force-dynamic";
 
-import { FaPlus } from "react-icons/fa";
+import { getTranslations } from "next-intl/server";
+import { LuPlus } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import CreateHardware from "./create-hardware";
 import HardwaresTable from "./hardwares-table";
 
-export default async function AdminMaterials() {
+export default async function AdminHardwares() {
   await requireAdmin();
+  const t = await getTranslations("admin");
 
   const hardwares = await prisma.hardware.findMany();
 
   return (
-    <div className="flex flex-col flex-auto max-w-full gap-3">
-      <CreateHardware>
-        <Button className="ml-auto">
-          Ajouter du matériel
-          <FaPlus className="ml-1" />
-        </Button>
-      </CreateHardware>
-      <div className="flex-auto h-0 overflow-auto">
-        <HardwaresTable hardwares={hardwares} />
-      </div>
+    <div className="flex min-w-0 flex-auto flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="kicker">{t("catalog")}</span>
+          <h1 className="font-display text-4xl font-medium tracking-[-0.025em] lg:text-5xl">
+            {t("hardwares")}
+          </h1>
+          <p className="max-w-xl text-base text-muted-foreground">
+            {t("hardwaresDescription")}
+          </p>
+        </div>
+        <CreateHardware>
+          <Button variant="cedar" className="h-11 shrink-0 px-5">
+            <LuPlus className="mr-1.5 size-4" aria-hidden="true" />
+            {t("addHardware")}
+          </Button>
+        </CreateHardware>
+      </header>
+
+      {hardwares.length === 0 ? (
+        <p className="rounded-3xl border border-dashed border-border bg-card/60 p-10 text-center text-muted-foreground">
+          {t("noHardwares")}
+        </p>
+      ) : (
+        <div className="flex h-0 min-h-[24rem] flex-auto flex-col overflow-auto rounded-3xl border border-border/70 bg-card shadow-[0_24px_50px_-38px_rgb(56_36_16/0.45)]">
+          <HardwaresTable hardwares={hardwares} />
+        </div>
+      )}
     </div>
   );
 }

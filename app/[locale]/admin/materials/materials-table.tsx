@@ -2,6 +2,7 @@
 
 import type { Material } from "@prisma/client";
 import { createColumnHelper } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 import ImageWithLoading from "@/components/ImageWithLoading";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +17,7 @@ export default function MaterialsTable(props: { materials: Material[] }) {
   const { materials: materialsFromDb } = props;
   const { materials, setMaterials, updateMaterial } = useAdminStore();
   const { toast } = useToast();
+  const t = useTranslations("admin");
 
   useEffect(() => {
     if (Object.keys(materials).length === 0) setMaterials(materialsFromDb);
@@ -29,43 +31,47 @@ export default function MaterialsTable(props: { materials: Material[] }) {
     >();
     const columns = columnHelper.columns([
       columnHelper.accessor("image", {
-        header: () => "Image",
+        header: () => t("image"),
         cell: (props) => (
-          <TableCell className="font-medium">
+          <TableCell className="py-2">
             <ImageWithLoading
               width={100}
               height={100}
               src={props.row.original.image}
               alt={props.row.original.name}
-              className="rounded-md w-[75px] sm:w-[100px]"
+              className="size-12 rounded-xl border border-border/60 bg-card"
             />
           </TableCell>
         ),
         meta: {
-          columnStyle: "w-[75px] sm:w-[100px]",
+          columnStyle: "w-[4.5rem]",
         },
       }),
       columnHelper.accessor("name", {
-        header: () => "Nom",
+        header: () => t("name"),
         cell: (props) => (
           <TableCell>
-            <span className="line-clamp-3">{props.cell.renderValue()}</span>
+            <span className="line-clamp-2 font-medium text-foreground">
+              {props.cell.renderValue()}
+            </span>
           </TableCell>
         ),
         enableSorting: true,
       }),
       columnHelper.accessor("price", {
-        header: () => "Prix",
-        cell: (props) => <TableCell>{cad(props.getValue())}</TableCell>,
+        header: () => t("price"),
+        cell: (props) => (
+          <TableCell className="tabular-nums">{cad(props.getValue())}</TableCell>
+        ),
         enableSorting: true,
       }),
       columnHelper.accessor("quantity", {
-        header: () => "Quantité",
+        header: () => t("quantity"),
         cell: (props) => (
           <TableCell
             className={cn(
-              "text-right font-semibold",
-              props.getValue() > 0 ? "text-foreground" : "text-red-500",
+              "text-right font-semibold tabular-nums",
+              props.getValue() > 0 ? "text-foreground" : "text-destructive",
             )}
           >
             {props.getValue()}
@@ -73,21 +79,22 @@ export default function MaterialsTable(props: { materials: Material[] }) {
         ),
         enableSorting: true,
         meta: {
-          columnStyle: "text-right max-w-[120px]",
+          columnStyle: "text-right w-[7rem]",
         },
       }),
       columnHelper.accessor("enabled", {
-        header: () => "Activé",
+        header: () => t("enabled"),
         cell: (props) => (
           <TableCell className="text-right">
             <Switch
+              aria-label={t("enabled")}
               checked={props.getValue()}
               onCheckedChange={(checked) => {
                 updateMaterial(props.row.original.id, "enabled", checked).then(
                   (success) => {
                     if (!success) {
                       toast({
-                        title: "Une erreur est survenue",
+                        title: t("errorGeneric"),
                         variant: "destructive",
                       });
                     }
@@ -95,13 +102,12 @@ export default function MaterialsTable(props: { materials: Material[] }) {
                 );
               }}
               onClick={(e) => e.stopPropagation()}
-              className="border"
             />
           </TableCell>
         ),
         enableSorting: true,
         meta: {
-          columnStyle: "text-right",
+          columnStyle: "text-right w-[6rem]",
         },
       }),
     ]);
@@ -116,7 +122,7 @@ export default function MaterialsTable(props: { materials: Material[] }) {
     }));
 
     return { columns, data: materialsArray };
-  }, [materials]);
+  }, [materials, t, toast, updateMaterial]);
 
   return (
     <AdminTable

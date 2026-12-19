@@ -1,13 +1,17 @@
-import { MinusIcon, PlusIcon } from "@radix-ui/react-icons";
 import { useTranslations } from "next-intl";
+import { LuMinus, LuPlus, LuTrash2 } from "react-icons/lu";
 import { useLocalPrice } from "@/components/LocalPrice";
 import ProductThumb from "@/components/ProductThumb";
 import { Button } from "@/components/ui/button";
 import { type DbProduct, getProductMaxQuantity } from "@/lib/productUtils";
 import { useCartStore } from "./store";
 
-export default function CartItem(props: { product: DbProduct; quantity: number }) {
-  const { product, quantity } = props;
+export default function CartItem(props: {
+  product: DbProduct;
+  quantity: number;
+  index?: number;
+}) {
+  const { product, quantity, index = 0 } = props;
   const { cart } = useCartStore();
   const t = useTranslations("cart");
   const { format } = useLocalPrice();
@@ -17,57 +21,72 @@ export default function CartItem(props: { product: DbProduct; quantity: number }
     cart.updateItem(product.id, "quantity", value);
 
   return (
-    <li className="flex gap-4 py-5 first:pt-0 sm:gap-6">
-      <ProductThumb product={product} className="w-28 self-start sm:w-48" />
-      <div className="flex min-w-0 flex-auto flex-col justify-between gap-4">
-        <div className="flex flex-col justify-between gap-x-6 gap-y-1 sm:flex-row">
-          <h2 className="font-semibold leading-snug lg:text-lg">{product.name}</h2>
-          <p className="shrink-0 tabular-nums sm:text-right">
-            <span className="font-semibold lg:text-lg">
-              {format(product.price * quantity)}
-            </span>
-            {quantity > 1 && (
-              <span className="ml-2 text-sm text-muted-foreground sm:ml-0 sm:block">
-                {t("each", { price: format(product.price) })}
-              </span>
-            )}
+    <li
+      className="panel relative flex animate-fade-up flex-col gap-4 rounded-3xl p-4 transition-[border-color,box-shadow] duration-300 hover:border-ring/40 sm:flex-row sm:gap-5 sm:p-5"
+      style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
+    >
+      <ProductThumb product={product} className="w-36 self-start xs:w-44 sm:w-44" />
+      <div className="flex min-w-0 flex-auto flex-col justify-between gap-4 py-0.5 sm:py-1">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl leading-snug tracking-[-0.01em] lg:text-[1.375rem]">
+              {product.name}
+            </h2>
+            <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+              {quantity > 1
+                ? t("each", { price: format(product.price) })
+                : format(product.price)}
+            </p>
+          </div>
+          <p className="shrink-0 font-display text-xl font-semibold tabular-nums sm:text-2xl">
+            {format(product.price * quantity)}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {max > 1 ? (
-            <fieldset className="flex items-center rounded-full border border-input">
+            <fieldset className="flex items-center rounded-full border border-border bg-card/80 p-1 shadow-[0_6px_16px_-14px_rgb(56_36_16/0.5)]">
               <legend className="sr-only">{t("quantity")}</legend>
               <Button
                 size="icon"
                 variant="ghost"
+                className="size-11 rounded-full text-foreground hover:bg-secondary"
                 aria-label={t("decrease")}
                 disabled={quantity <= 1}
                 onClick={() => setQuantity(quantity - 1)}
               >
-                <MinusIcon />
+                <LuMinus className="size-4" />
               </Button>
-              <output className="w-7 text-center font-semibold tabular-nums">
+              <output
+                className="w-8 text-center text-base font-semibold tabular-nums"
+                aria-live="polite"
+              >
                 {quantity}
               </output>
               <Button
                 size="icon"
                 variant="ghost"
+                className="size-11 rounded-full text-foreground hover:bg-secondary"
                 aria-label={t("increase")}
                 disabled={quantity >= max}
                 onClick={() => setQuantity(quantity + 1)}
               >
-                <PlusIcon />
+                <LuPlus className="size-4" />
               </Button>
             </fieldset>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("inStock")}</p>
+            <p className="inline-flex items-center gap-2 rounded-full bg-secondary/70 px-3.5 py-2.5 text-sm font-medium text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-ring" aria-hidden="true" />
+              {t("inStock")}
+            </p>
           )}
           <Button
-            variant="link"
-            className="px-0"
+            variant="ghost"
+            size="sm"
+            className="h-11 gap-2 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive-faded hover:text-destructive-faded-foreground"
             aria-label={t("removeItem", { name: product.name })}
             onClick={() => cart.removeItem(product.id)}
           >
+            <LuTrash2 className="size-4" />
             {t("remove")}
           </Button>
         </div>

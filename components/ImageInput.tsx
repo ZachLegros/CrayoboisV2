@@ -1,8 +1,8 @@
 "use client";
 
-import { Cross1Icon } from "@radix-ui/react-icons";
-import { useCallback, useState } from "react";
-import { FaFileImage } from "react-icons/fa";
+import { useTranslations } from "next-intl";
+import { useCallback, useId, useState } from "react";
+import { LuImagePlus, LuX } from "react-icons/lu";
 import { Input, type InputProps } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import ImageWithLoading from "./ImageWithLoading";
@@ -23,72 +23,87 @@ export default function ImageInput(
     aspectRatio = 1,
     defaultImage = null,
     className,
+    value: _value,
+    onChange: _onChange,
     ...otherProps
   } = props;
+  const t = useTranslations("admin");
+  const inputId = useId();
   const [image, setImage] = useState<string | null>(defaultImage);
 
   const handleFileChange = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
-      if (event.target.files) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataURI = reader.result;
-          const img = new Image();
-          img.onload = async () => {
-            const resizedImageURI = resizeImage(img, 400);
-            props.onChange?.(resizedImageURI);
-            setImage(resizedImageURI);
-          };
-          img.src = dataURI as string;
+      if (!event.target.files?.[0]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataURI = reader.result;
+        const img = new Image();
+        img.onload = async () => {
+          const resizedImageURI = resizeImage(img, 400);
+          props.onChange?.(resizedImageURI);
+          setImage(resizedImageURI);
         };
-        reader.readAsDataURL(event.target.files[0]);
-      }
+        img.src = dataURI as string;
+      };
+      reader.readAsDataURL(event.target.files[0]);
     },
     [],
   );
 
   return (
-    <div className={cn("flex", className)}>
-      {image ? (
-        <AspectRatio ratio={aspectRatio} className="relative">
-          <Button
-            size="icon"
-            variant="secondary"
-            className="absolute size-6 right-0 m-1 z-10 opacity-80"
-            onClick={() => {
-              setImage(null);
-              onClear?.();
-            }}
-          >
-            <Cross1Icon className="size-3" />
-          </Button>
-          <ImageWithLoading
-            src={image}
-            width={200}
-            height={200}
-            alt="Image from input"
-            className="object-cover w-full h-full rounded-md"
-          />
-        </AspectRatio>
-      ) : (
-        <AspectRatio
-          ratio={aspectRatio}
-          className="flex items-center justify-center relative border-2 border-dashed rounded-md"
-        >
-          <Input
-            type="file"
-            id="uploadImage"
-            accept="image/jpeg"
-            className="h-full w-full opacity-0 cursor-pointer"
-            {...otherProps}
-            onChange={handleFileChange}
-          />
-          <div className="flex flex-col items-center gap-3 absolute pointer-events-none">
-            <FaFileImage className="text-foreground/80 text-5xl" />
-            <p className="underline text-foreground/80">Selectionner une image</p>
-          </div>
-        </AspectRatio>
-      )}
+    <div className={cn("w-full", className)}>
+      <AspectRatio
+        ratio={aspectRatio}
+        className={cn(
+          "group relative overflow-hidden rounded-2xl border border-border/70 bg-secondary/40",
+          !image && "bg-card/50",
+        )}
+      >
+        {image ? (
+          <>
+            <ImageWithLoading
+              src={image}
+              width={400}
+              height={400}
+              alt={t("image")}
+              className="h-full w-full rounded-2xl"
+            />
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              aria-label={t("removeImage")}
+              className="absolute top-2 right-2 z-10 size-9 rounded-full border border-border/70 bg-card/90 text-foreground shadow-sm hover:bg-card"
+              onClick={() => {
+                setImage(null);
+                onClear?.();
+              }}
+            >
+              <LuX className="size-4" />
+            </Button>
+          </>
+        ) : (
+          <>
+            <Input
+              type="file"
+              id={inputId}
+              accept="image/*"
+              aria-label={t("selectImage")}
+              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+              {...otherProps}
+              onChange={handleFileChange}
+            />
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-input/60 text-muted-foreground transition-colors group-hover:border-ring/60 group-hover:bg-card/70 group-hover:text-foreground">
+              <span className="flex size-12 items-center justify-center rounded-full bg-amber/15 text-ring">
+                <LuImagePlus className="size-5" />
+              </span>
+              <span className="px-3 text-center text-sm font-medium">
+                {t("selectImage")}
+              </span>
+            </div>
+          </>
+        )}
+      </AspectRatio>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export default function ImageWithLoading(props: ImageWithLoadingProps) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-hidden bg-muted/70", className)}>
       <Image
         src={src}
         alt={alt}
@@ -23,9 +23,12 @@ export default function ImageWithLoading(props: ImageWithLoadingProps) {
           onLoad?.();
         }}
         loading="lazy"
-        className="w-full h-full object-cover"
+        className={cn(
+          "h-full w-full object-cover transition-opacity duration-700 ease-out",
+          isLoaded ? "opacity-100" : "opacity-0",
+        )}
       />
-      {!isLoaded && <Skeleton className="absolute top-0 left-0 w-full h-full" />}
+      {!isLoaded && <Skeleton className="absolute inset-0 rounded-none" />}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 export default function Stat(props: {
   name: string;
   value: string;
@@ -5,9 +7,13 @@ export default function Stat(props: {
 }) {
   const { name, value, className } = props;
   return (
-    <div className={className}>
-      <h3 className="text-md md:text-lg text-foreground/70 font-medium">{name}</h3>
-      <h1 className="text-md md:text-lg font-semibold">{value}</h1>
+    <div className={cn("flex flex-col gap-2", className)}>
+      <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        {name}
+      </p>
+      <p className="font-display text-2xl leading-none font-medium tracking-[-0.02em] text-foreground tabular-nums lg:text-[2rem]">
+        {value}
+      </p>
     </div>
   );
 }

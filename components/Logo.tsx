@@ -1,13 +1,48 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { cn } from "../lib/utils";
+import { cn } from "@/lib/utils";
+
+// Small lathe-turning emblem beside the wordmark
+function Emblem(props: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+    >
+      <circle cx="16" cy="16" r="13.5" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M16 5.5c5.8 0 10.5 4.7 10.5 10.5S21.8 26.5 16 26.5 5.5 21.8 5.5 16"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16 10.5c3 0 5.5 2.5 5.5 5.5s-2.5 5.5-5.5 5.5-5.5-2.5-5.5-5.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="16" cy="16" r="1.8" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function Logo(props: { className?: string }) {
   const { className } = props;
   return (
-    <Link href="/" className={cn("transition-opacity hover:opacity-75", className)}>
-      <SvgLogo className="min-w-[100px] text-foreground" />
+    <Link
+      href="/"
+      aria-label="Crayobois"
+      className={cn(
+        "group inline-flex items-center gap-2.5 transition-opacity hover:opacity-85",
+        className,
+      )}
+    >
+      <Emblem className="size-8 shrink-0 text-ring transition-transform duration-700 group-hover:rotate-180" />
+      <SvgLogo className="h-auto w-[104px] text-foreground" />
     </Link>
   );
 }
@@ -24,7 +59,7 @@ export const SvgLogo = (props: { className?: string }) => {
       aria-label="crayobois"
     >
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 60.05 224.51
   C 60.23 241.05 70.35 255.87 88.46 254.40
@@ -46,7 +81,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 700.6992 220.9696
   A 75.51 72.26 -2.3 0 1 628.1499 296.2018
@@ -62,7 +97,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 997.6992 220.9696
   A 75.51 72.26 -2.3 0 1 925.1499 296.2018
@@ -78,7 +113,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 1115.57 189.60
   C 1110.90 191.27 1110.84 196.98 1115.15 199.19
@@ -104,7 +139,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 202.25 254.75
   L 202.25 292.50
@@ -160,7 +195,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 489.59 199.74
   L 513.10 155.16
@@ -184,7 +219,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 813.35 220.97
   C 830.21 226.49 841.66 235.39 841.49 254.73
@@ -222,7 +257,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <rect
-        fill="currentColor "
+        fill="currentColor"
         x="1008.00"
         y="155.00"
         width="46.26"
@@ -230,7 +265,7 @@ export const SvgLogo = (props: { className?: string }) => {
         rx="0.60"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 562.23 344.08
   Q 562.23 343.97 562.24 343.90
@@ -271,7 +306,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 123.62 410.08
   C 115.76 410.08 107.56 408.47 101.19 403.58
@@ -302,7 +337,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <rect
-        fill="currentColor "
+        fill="currentColor"
         x="504.49"
         y="343.31"
         width="43.94"
@@ -310,7 +345,7 @@ export const SvgLogo = (props: { className?: string }) => {
         rx="0.26"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 83.46 390.26
   A 1.22 1.22 0.0 0 1 82.24 391.47
@@ -324,7 +359,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 1158.73 374.00
   A 0.87 0.87 0.0 0 1 1159.60 373.13
@@ -338,7 +373,7 @@ export const SvgLogo = (props: { className?: string }) => {
   Z"
       />
       <path
-        fill="currentColor "
+        fill="currentColor"
         d="
   M 173.36 417.65
   C 175.29 427.13 182.59 430.79 191.51 431.03

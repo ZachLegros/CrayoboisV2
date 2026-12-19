@@ -26,25 +26,35 @@ export default function FinishPicker(props: {
   const selected = finishes.find(({ id }) => id === selectedId);
 
   return (
-    <fieldset className="flex items-center gap-2.5">
+    <fieldset className="flex min-w-0 flex-wrap items-center gap-0.5">
       <legend className="sr-only">{t("finish")}</legend>
-      {finishes.map((hardware) => (
-        <button
-          key={hardware.id}
-          type="button"
-          aria-label={hardware.color}
-          aria-pressed={hardware.id === selectedId}
-          title={hardware.color}
-          onClick={() => onSelect(hardware)}
-          className={cn(
-            "size-7 rounded-full ring-offset-2 ring-offset-background",
-            hardware.id === selectedId && "ring-2 ring-ring",
-          )}
-          style={{ background: getMetal(hardware.color) }}
-        />
-      ))}
+      {finishes.map((hardware) => {
+        const isSelected = hardware.id === selectedId;
+        return (
+          <button
+            key={hardware.id}
+            type="button"
+            aria-label={hardware.color}
+            aria-pressed={isSelected}
+            title={hardware.color}
+            onClick={() => onSelect(hardware)}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "block size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),0_6px_10px_-6px_rgb(0_0_0/0.5)] ring-offset-2 ring-offset-card transition-[box-shadow,transform] duration-200",
+                isSelected && "scale-105 ring-2 ring-ring",
+              )}
+              style={{ background: getMetal(hardware.color) }}
+            />
+          </button>
+        );
+      })}
       {showName && selected && (
-        <span className="ml-1 text-sm font-medium">{selected.color}</span>
+        <span className="ml-1.5 text-sm font-medium text-foreground">
+          {selected.color}
+        </span>
       )}
     </fieldset>
   );

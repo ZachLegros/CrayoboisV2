@@ -2,10 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { use, useEffect } from "react";
+import { LuChevronLeft } from "react-icons/lu";
 import OrderBreakdown from "@/components/OrderBreakdown";
+import { buttonVariants } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { getUserOrders } from "../actions";
-import Loading from "../loading";
+import { OrderDetailLoading } from "../loading";
 import useUserOrdersStore from "../store";
 
 export default function UserOrderPage({
@@ -29,15 +32,19 @@ export default function UserOrderPage({
     }
   }, [order]);
 
-  if (!order) return <Loading />;
+  if (!order) return <OrderDetailLoading />;
 
   return (
     <>
       <Link
         href="/orders"
-        className="mb-6 w-max font-semibold underline decoration-ring decoration-2 underline-offset-4"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "mb-8 h-10 w-fit gap-1.5 pr-4 pl-2.5",
+        )}
       >
-        {t("title")}
+        <LuChevronLeft className="size-4" />
+        {t("backToOrders")}
       </Link>
       <OrderBreakdown order={order} />
     </>

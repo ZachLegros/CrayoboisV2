@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/react";
+import type { Viewport } from "next";
 import { Besley, Hanken_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -22,6 +23,11 @@ const fontDisplay = Besley({
   subsets: ["latin"],
   variable: "--font-besley",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#f3ede2",
+  colorScheme: "light",
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -92,18 +98,16 @@ export default async function LocaleLayout({
   ]);
 
   return (
-    <html
-      lang={locale}
-      className={`${fontSans.variable} ${fontDisplay.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`${fontSans.variable} ${fontDisplay.variable}`}>
       <body className="bg-background font-sans text-foreground antialiased">
         <Providers>
           <NextIntlClientProvider messages={messages}>
             <CurrencyProvider currency={currency}>
               <div className="flex min-h-dvh flex-col">
                 <NavBar />
-                <main className="flex flex-auto flex-col">{children}</main>
+                <main id="main" className="flex flex-auto flex-col">
+                  {children}
+                </main>
                 <Footer />
               </div>
             </CurrencyProvider>

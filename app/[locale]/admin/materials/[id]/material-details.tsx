@@ -1,6 +1,7 @@
 "use client";
 
 import type { Material } from "@prisma/client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import EditableField from "@/components/EditableField";
 import Field from "@/components/Field";
@@ -17,25 +18,26 @@ export default function MaterialDetails(props: { materialId: string }) {
   const { materialId } = props;
   const { materials, setMaterials, updateMaterial } = useAdminStore();
   const material = materials[materialId] ?? null;
+  const t = useTranslations("admin");
 
   const { toast } = useToast();
 
   const errorToast = useCallback(
     () =>
       toast({
-        title: "Une erreur est survenue.",
+        title: t("errorGeneric"),
         variant: "destructive",
       }),
-    [toast],
+    [toast, t],
   );
 
   const successToast = useCallback(
     () =>
       toast({
-        title: "Le matériau a été mis à jour avec succès.",
+        title: t("materialUpdated"),
         variant: "success",
       }),
-    [toast],
+    [toast, t],
   );
 
   const handleUpdate = useCallback(
@@ -45,6 +47,7 @@ export default function MaterialDetails(props: { materialId: string }) {
     ): Promise<void> => {
       if (!material) {
         errorToast();
+        return;
       }
       const success = await updateMaterial(material.id, property, value);
       if (!success) {
@@ -58,6 +61,7 @@ export default function MaterialDetails(props: { materialId: string }) {
     async (image: string) => {
       if (!material) {
         errorToast();
+        return;
       }
       // upload image
       const url = await uploadImage(image, 1024);
@@ -71,7 +75,7 @@ export default function MaterialDetails(props: { materialId: string }) {
       }
       successToast();
     },
-    [material, errorToast, updateMaterial],
+    [material, errorToast, updateMaterial, successToast],
   );
 
   useEffect(() => {
@@ -81,63 +85,63 @@ export default function MaterialDetails(props: { materialId: string }) {
   if (!material) return null;
 
   return (
-    <div>
-      <div className="text-lg md:text-xl mb-3">
-        <Field label="Nom">
+    <section className="grid gap-6 rounded-3xl border border-border/70 bg-card p-5 shadow-[0_24px_50px_-38px_rgb(56_36_16/0.45)] sm:grid-cols-[15rem_minmax(0,1fr)] sm:p-7 lg:gap-10">
+      <div className="flex flex-col gap-2 sm:w-60">
+        <ImageInput
+          defaultImage={material.image}
+          onChange={handleUpdateImage}
+          className="w-full"
+        />
+        <p className="text-center text-xs text-muted-foreground">{t("imageHint")}</p>
+      </div>
+
+      <div className="flex min-w-0 flex-col divide-y divide-border/60">
+        <Field label={t("name")}>
           <EditableField
             value={material.name}
             onChange={(value) => handleUpdate("name", value)}
           />
         </Field>
+        <Field label={t("enabled")}>
+          <Switch
+            aria-label={t("enabled")}
+            checked={material.enabled}
+            onCheckedChange={(checked) => handleUpdate("enabled", checked)}
+          />
+        </Field>
+        <Field label={t("price")}>
+          <EditableField
+            placeholder={cad(material.price)}
+            value={`${material.price}`}
+            onChange={(value) => handleUpdate("price", Number(value))}
+            type="number"
+          />
+        </Field>
+        <Field label={t("quantity")}>
+          <EditableField
+            placeholder={`${material.quantity}`}
+            value={`${material.quantity}`}
+            onChange={(value) => handleUpdate("quantity", Number(value))}
+            type="number"
+            className={cn(
+              "font-semibold tabular-nums",
+              material.quantity > 0 ? "text-foreground" : "text-destructive",
+            )}
+          />
+        </Field>
+        <Field label={t("type")}>
+          <EditableField
+            value={material.type}
+            onChange={(value) => handleUpdate("type", value)}
+          />
+        </Field>
+        <Field label={t("origin")}>
+          <EditableField
+            value={material.origin}
+            onChange={(value) => handleUpdate("origin", value)}
+          />
+        </Field>
       </div>
-      <div className="flex flex-col sm:flex-row gap-6">
-        <ImageInput
-          defaultImage={material.image}
-          onChange={handleUpdateImage}
-          className="rounded-lg w-full object-contain sm:w-[200px] sm:h-[200px] md:w-[250px] md:h-[250px]"
-        />
-        <div className="flex-auto">
-          <Field label="Activé">
-            <Switch
-              checked={material.enabled}
-              onCheckedChange={(checked) => handleUpdate("enabled", checked)}
-              className="w-9"
-            />
-          </Field>
-          <Field label="Prix">
-            <EditableField
-              placeholder={cad(material.price)}
-              value={`${material.price}`}
-              onChange={(value) => handleUpdate("price", Number(value))}
-              type="number"
-            />
-          </Field>
-          <Field label="Quantité">
-            <EditableField
-              placeholder={`${material.quantity}`}
-              value={`${material.quantity}`}
-              onChange={(value) => handleUpdate("quantity", Number(value))}
-              type="number"
-              className={cn(
-                "font-semibold",
-                material.quantity > 0 ? "text-foreground" : "text-red-500",
-              )}
-            />
-          </Field>
-          <Field label="Type">
-            <EditableField
-              value={material.type}
-              onChange={(value) => handleUpdate("type", value)}
-            />
-          </Field>
-          <Field label="Origine">
-            <EditableField
-              value={material.origin}
-              onChange={(value) => handleUpdate("origin", value)}
-            />
-          </Field>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

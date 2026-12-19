@@ -1,6 +1,7 @@
 "use client";
 
 import type { Hardware } from "@prisma/client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import EditableField from "@/components/EditableField";
 import Field from "@/components/Field";
@@ -17,25 +18,26 @@ export default function HardwareDetails(props: { hardwareId: string }) {
   const { hardwareId } = props;
   const { hardwares, setHardwares, updateHardware } = useAdminStore();
   const hardware = hardwares[hardwareId] ?? null;
+  const t = useTranslations("admin");
 
   const { toast } = useToast();
 
   const errorToast = useCallback(
     () =>
       toast({
-        title: "Une erreur est survenue.",
+        title: t("errorGeneric"),
         variant: "destructive",
       }),
-    [toast],
+    [toast, t],
   );
 
   const successToast = useCallback(
     () =>
       toast({
-        title: "Le matériel a été mis à jour avec succès.",
+        title: t("hardwareUpdated"),
         variant: "success",
       }),
-    [toast],
+    [toast, t],
   );
 
   const handleUpdate = useCallback(
@@ -45,6 +47,7 @@ export default function HardwareDetails(props: { hardwareId: string }) {
     ): Promise<void> => {
       if (!hardware) {
         errorToast();
+        return;
       }
       const success = await updateHardware(hardware.id, property, value);
       if (!success) {
@@ -58,6 +61,7 @@ export default function HardwareDetails(props: { hardwareId: string }) {
     async (image: string) => {
       if (!hardware) {
         errorToast();
+        return;
       }
       // upload image
       const url = await uploadImage(image, 1024);
@@ -71,7 +75,7 @@ export default function HardwareDetails(props: { hardwareId: string }) {
       }
       successToast();
     },
-    [hardware, errorToast, updateHardware],
+    [hardware, errorToast, updateHardware, successToast],
   );
 
   useEffect(() => {
@@ -81,58 +85,58 @@ export default function HardwareDetails(props: { hardwareId: string }) {
   if (!hardware) return null;
 
   return (
-    <div>
-      <div className="text-lg md:text-xl mb-3">
-        <Field label="Nom">
+    <section className="grid gap-6 rounded-3xl border border-border/70 bg-card p-5 shadow-[0_24px_50px_-38px_rgb(56_36_16/0.45)] sm:grid-cols-[15rem_minmax(0,1fr)] sm:p-7 lg:gap-10">
+      <div className="flex flex-col gap-2 sm:w-60">
+        <ImageInput
+          defaultImage={hardware.image}
+          onChange={handleUpdateImage}
+          className="w-full"
+        />
+        <p className="text-center text-xs text-muted-foreground">{t("imageHint")}</p>
+      </div>
+
+      <div className="flex min-w-0 flex-col divide-y divide-border/60">
+        <Field label={t("name")}>
           <EditableField
             value={hardware.name}
             onChange={(value) => handleUpdate("name", value)}
           />
         </Field>
+        <Field label={t("enabled")}>
+          <Switch
+            aria-label={t("enabled")}
+            checked={hardware.enabled}
+            onCheckedChange={(checked) => handleUpdate("enabled", checked)}
+          />
+        </Field>
+        <Field label={t("price")}>
+          <EditableField
+            placeholder={cad(hardware.price)}
+            value={`${hardware.price}`}
+            onChange={(value) => handleUpdate("price", Number(value))}
+            type="number"
+          />
+        </Field>
+        <Field label={t("quantity")}>
+          <EditableField
+            placeholder={`${hardware.quantity}`}
+            value={`${hardware.quantity}`}
+            onChange={(value) => handleUpdate("quantity", Number(value))}
+            type="number"
+            className={cn(
+              "font-semibold tabular-nums",
+              hardware.quantity > 0 ? "text-foreground" : "text-destructive",
+            )}
+          />
+        </Field>
+        <Field label={t("color")}>
+          <EditableField
+            placeholder={`${hardware.color}`}
+            value={hardware.color}
+            onChange={(value) => handleUpdate("color", value)}
+          />
+        </Field>
       </div>
-      <div className="flex flex-col sm:flex-row gap-6">
-        <ImageInput
-          defaultImage={hardware.image}
-          onChange={handleUpdateImage}
-          className="rounded-lg w-full object-contain sm:w-[200px] sm:h-[200px] md:w-[250px] md:h-[250px]"
-        />
-        <div className="flex-auto">
-          <Field label="Activé">
-            <Switch
-              checked={hardware.enabled}
-              onCheckedChange={(checked) => handleUpdate("enabled", checked)}
-              className="w-9"
-            />
-          </Field>
-          <Field label="Prix">
-            <EditableField
-              placeholder={cad(hardware.price)}
-              value={`${hardware.price}`}
-              onChange={(value) => handleUpdate("price", Number(value))}
-              type="number"
-            />
-          </Field>
-          <Field label="Quantité">
-            <EditableField
-              placeholder={`${hardware.quantity}`}
-              value={`${hardware.quantity}`}
-              onChange={(value) => handleUpdate("quantity", Number(value))}
-              type="number"
-              className={cn(
-                "font-semibold",
-                hardware.quantity > 0 ? "text-foreground" : "text-red-500",
-              )}
-            />
-          </Field>
-          <Field label="Couleur">
-            <EditableField
-              placeholder={`${hardware.color}`}
-              value={hardware.color}
-              onChange={(value) => handleUpdate("color", value)}
-            />
-          </Field>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

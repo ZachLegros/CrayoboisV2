@@ -2,6 +2,7 @@
 
 import type { Product } from "@prisma/client";
 import { createColumnHelper } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 import ImageWithLoading from "@/components/ImageWithLoading";
 import { TableCell } from "@/components/ui/table";
@@ -13,6 +14,7 @@ import useAdminStore from "../store";
 export default function ProductsTable(props: { products: Product[] }) {
   const { products: productsFromDb } = props;
   const { products, setProducts } = useAdminStore();
+  const t = useTranslations("admin");
 
   useEffect(() => {
     if (Object.keys(products).length === 0) setProducts(productsFromDb);
@@ -26,38 +28,40 @@ export default function ProductsTable(props: { products: Product[] }) {
     >();
     const columns = columnHelper.columns([
       columnHelper.accessor("image", {
-        header: () => "Image",
+        header: () => t("image"),
         cell: (props) => (
-          <TableCell className="font-medium">
+          <TableCell className="py-2">
             <ImageWithLoading
               width={100}
               height={100}
               src={props.row.original.image}
               alt={props.row.original.name}
-              className="rounded-md w-[75px] sm:w-[100px]"
+              className="size-12 rounded-xl border border-border/60 bg-card"
             />
           </TableCell>
         ),
         meta: {
-          columnStyle: "w-[75px] sm:w-[100px]",
+          columnStyle: "w-[4.5rem]",
         },
       }),
       columnHelper.accessor("name", {
-        header: () => "Nom",
+        header: () => t("name"),
         cell: (props) => (
           <TableCell>
-            <span className="line-clamp-3">{props.cell.renderValue()}</span>
+            <span className="line-clamp-2 font-medium text-foreground">
+              {props.cell.renderValue()}
+            </span>
           </TableCell>
         ),
         enableSorting: true,
       }),
       columnHelper.accessor("quantity", {
-        header: () => "Quantité",
+        header: () => t("quantity"),
         cell: (props) => (
           <TableCell
             className={cn(
-              "text-right font-semibold",
-              props.getValue() > 0 ? "text-foreground" : "text-red-500",
+              "text-right font-semibold tabular-nums",
+              props.getValue() > 0 ? "text-foreground" : "text-destructive",
             )}
           >
             {props.getValue()}
@@ -65,17 +69,19 @@ export default function ProductsTable(props: { products: Product[] }) {
         ),
         enableSorting: true,
         meta: {
-          columnStyle: "text-right",
+          columnStyle: "text-right w-[7rem]",
         },
       }),
       columnHelper.accessor("price", {
-        header: () => "Prix",
+        header: () => t("price"),
         cell: (props) => (
-          <TableCell className="text-right">{cad(props.getValue())}</TableCell>
+          <TableCell className="text-right tabular-nums">
+            {cad(props.getValue())}
+          </TableCell>
         ),
         enableSorting: true,
         meta: {
-          columnStyle: "text-right",
+          columnStyle: "text-right w-[8rem]",
         },
       }),
     ]);
@@ -89,7 +95,7 @@ export default function ProductsTable(props: { products: Product[] }) {
     }));
 
     return { columns, data: productsArray };
-  }, [products]);
+  }, [products, t]);
 
   return (
     <AdminTable

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FaUser } from "react-icons/fa";
+import { LuLogOut, LuPackage, LuShield } from "react-icons/lu";
 import { useUserStore } from "@/app/user-store";
 import {
   DropdownMenu,
@@ -31,21 +31,34 @@ export default function AuthButton() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size="icon" variant="ghost" aria-label={t("account")}>
-          <FaUser />
+          <span className="flex size-8 items-center justify-center rounded-full bg-secondary font-display text-sm font-semibold uppercase">
+            {user.email.slice(0, 1)}
+          </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="min-w-52 rounded-2xl p-1.5">
+        <DropdownMenuLabel className="truncate text-xs text-muted-foreground">
+          {user.email}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {user.isAdmin && (
           <DropdownMenuItem asChild>
-            <Link href="/admin">{t("admin")}</Link>
+            <Link href="/admin" className="gap-2">
+              <LuShield className="size-4" />
+              {t("admin")}
+            </Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
-          <Link href="/orders">{t("myOrders")}</Link>
+          <Link href="/orders" className="gap-2">
+            <LuPackage className="size-4" />
+            {t("myOrders")}
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={logout}>{t("logout")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={logout} className="gap-2">
+          <LuLogOut className="size-4" />
+          {t("logout")}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

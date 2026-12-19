@@ -1,3 +1,4 @@
+import { LatheRings } from "@/components/LatheRings";
 import type { DbProduct } from "@/lib/productUtils";
 import { isCustomProductWithComponents, isProduct } from "@/lib/productUtils";
 import { cn } from "@/lib/utils";
@@ -11,16 +12,25 @@ export default function ProductThumb(props: {
   className?: string;
 }) {
   const { product, className } = props;
-  const boxStyle = cn("aspect-[3/2] shrink-0 overflow-hidden rounded-sm", className);
+  const boxStyle = cn(
+    "aspect-[3/2] shrink-0 overflow-hidden rounded-2xl",
+    className,
+  );
 
   if (isCustomProductWithComponents(product)) {
     const { material, hardware } = product;
     return (
-      <div className={cn("flex items-center justify-center bg-card", boxStyle)}>
+      <div
+        className={cn(
+          "relative flex items-center justify-center border border-border/60 bg-gradient-to-br from-card via-card to-secondary/70",
+          boxStyle,
+        )}
+      >
+        <LatheRings className="absolute -right-10 -bottom-16 size-56 text-ring/25" />
         <Pen
           grain={getGrainUrl(material.image)}
           hardware={hardware}
-          className="w-[98%] shrink-0 -rotate-[28deg]"
+          className="relative z-10 w-[96%] shrink-0 -rotate-[28deg] drop-shadow-[0_14px_12px_rgb(56_36_16/0.25)]"
         />
       </div>
     );
@@ -35,5 +45,5 @@ export default function ProductThumb(props: {
         className={boxStyle}
       />
     );
-  return <div className={cn("bg-card", boxStyle)} />;
+  return <div className={cn("bg-muted", boxStyle)} />;
 }

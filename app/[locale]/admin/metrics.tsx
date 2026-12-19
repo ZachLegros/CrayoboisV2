@@ -37,23 +37,27 @@ export default function Metrics(props: { orders: ClientOrder[] }) {
       }
     }
 
-    return {
-      revenue: {
+    return [
+      {
+        metricKey: "grossRevenue" as const,
         name: t("grossRevenue"),
-        data: x.map((x, i) => ({ x, y: revenueY[i] })),
-        currentValue: `${cad(revenueY[revenueY.length - 1])}`,
+        data: x.map((value, i) => ({ x: value, y: revenueY[i] })),
+        currentValue:
+          revenueY.length > 0 ? cad(revenueY[revenueY.length - 1]) : cad(0),
       },
-      ordersAmount: {
+      {
+        metricKey: "orders" as const,
         name: t("orders"),
-        data: x.map((x, i) => ({ x, y: ordersAmountY[i] })),
+        data: x.map((value, i) => ({ x: value, y: ordersAmountY[i] })),
         currentValue: `${orders.length}`,
       },
-      clients: {
+      {
+        metricKey: "clients" as const,
         name: t("clients"),
-        data: x.map((x, i) => ({ x, y: clientsY[i] })),
-        currentValue: `${clientsY[clientsY.length - 1]}`,
+        data: x.map((value, i) => ({ x: value, y: clientsY[i] })),
+        currentValue: `${clientsY[clientsY.length - 1] ?? 0}`,
       },
-    };
+    ];
   }, [orders, t]);
 
   useEffect(() => {
@@ -61,14 +65,9 @@ export default function Metrics(props: { orders: ClientOrder[] }) {
   }, [orders]);
 
   return (
-    <div className="flex flex-wrap gap-0 lg:gap-3 bg-card rounded-xl border lg:bg-transparent lg:border-none">
-      {Object.values(metrics).map((metric) => (
-        <div
-          key={metric.name}
-          className="w-max bg-transparent shadow-none rounded-xl lg:bg-card lg:border lg:shadow-none"
-        >
-          <Metric {...metric} />
-        </div>
+    <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {metrics.map((metric) => (
+        <Metric key={metric.metricKey} {...metric} />
       ))}
     </div>
   );

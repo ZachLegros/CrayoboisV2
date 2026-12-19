@@ -58,7 +58,11 @@ Custom products have no photo: `components/pen/Pen.tsx` shows the photo of the h
 
 ### Design
 
-Colors are tokens in `app/globals.css` (light and dark). The woods bring the color, so the interface stays grey-green and slate, with orange (`ring`) only for selection, focus and links. `font-display` (Besley) is for titles and names, Hanken Grotesk for everything else. Use the `shell` utility for page width.
+Colors are tokens in `app/globals.css`. The site is light only (no dark mode, no `next-themes`, no `dark:` classes): one warm paper ground, cream cards, walnut ink, and cedar (`ring`) for accent, focus and links. `font-display` (Besley) is for titles and names, Hanken Grotesk for everything else. Use the `shell` utility for page width and the shared `panel`, `kicker`, `texture-grain` utilities for surfaces and labels.
+
+The home hero shows a Three.js pen stage (`components/three/PenStage.tsx`) that wraps the wood grain around the hardware cutouts in 3D, drag to turn. It is loaded lazily on the client and falls back to the SVG `Pen` when WebGL is unavailable, when motion is reduced, or in small cards (`mode="svg"`). Keep the `PenStage` props contract when editing it. All other pages use the PenStage for large previews and the SVG `Pen` for small ones.
+
+Scroll reveals use `components/motion/Reveal.tsx` and respect `prefers-reduced-motion`; `app/globals.css` collapses animations for those users.
 
 ### Pages and state
 

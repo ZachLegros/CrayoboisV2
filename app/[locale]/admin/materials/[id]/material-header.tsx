@@ -1,18 +1,21 @@
 "use client";
 
-import { FaChevronLeft } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "@/i18n/navigation";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import DetailHeader from "../../detail-header";
+import useAdminStore from "../../store";
 
 export default function MaterialHeader() {
-  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const material = useAdminStore((state) => state.materials[id] ?? null);
+  const t = useTranslations("admin");
 
   return (
-    <div>
-      <Button onClick={() => router.push("/admin/materials")}>
-        <FaChevronLeft className="mr-1" />
-        Matériaux
-      </Button>
-    </div>
+    <DetailHeader
+      kicker={t("materialDetailsKicker")}
+      backHref="/admin/materials"
+      backLabel={t("backToMaterials")}
+      title={material?.name ?? t("materials")}
+    />
   );
 }

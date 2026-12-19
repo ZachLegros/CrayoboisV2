@@ -1,8 +1,8 @@
 "use client";
 
-import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
 import { useMediaQuery } from "@uidotdev/usehooks";
 import { useMemo, useState } from "react";
+import { LuCheck, LuChevronsUpDown } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -32,44 +32,60 @@ export function ComboBoxResponsive(props: {
       setSelectedKey(value);
       onValueChange?.(value);
     };
-    return Object.keys(items).map((key) => (
-      <CommandItem
-        key={key}
-        value={key}
-        onSelect={(value) => {
-          handleValueChange(value);
-          setOpen(false);
-        }}
-      >
-        {items[key]}
-        <CheckIcon
+    return Object.keys(items).map((key) => {
+      const isSelected = key === selectedKey;
+      return (
+        <CommandItem
+          key={key}
+          value={key}
+          onSelect={(value) => {
+            handleValueChange(value);
+            setOpen(false);
+          }}
           className={cn(
-            "ml-auto h-4 w-4",
-            key === selectedKey ? "opacity-100" : "opacity-0",
+            "cursor-pointer rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            isSelected && "text-foreground",
           )}
-        />
-      </CommandItem>
-    ));
+        >
+          {items[key]}
+          <LuCheck
+            aria-hidden="true"
+            className={cn(
+              "ml-auto size-4 text-ring transition-opacity",
+              isSelected ? "opacity-100" : "opacity-0",
+            )}
+          />
+        </CommandItem>
+      );
+    });
   }, [items, onValueChange, selectedKey]);
+
+  const trigger = (
+    <Button
+      variant="outline"
+      role="combobox"
+      aria-expanded={open}
+      className={cn(
+        "h-11 min-w-[8.5rem] justify-between gap-2 rounded-full px-4",
+        isDesktop && "w-[10rem]",
+      )}
+    >
+      {items[selectedKey]}
+      <LuChevronsUpDown className="size-4 shrink-0 opacity-55" aria-hidden="true" />
+    </Button>
+  );
 
   if (isDesktop) {
     return (
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-[130px] justify-between"
-          >
-            {items[selectedKey]}
-            <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[150px] p-0" align="end">
-          <Command>
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverContent
+          className="w-[12rem] rounded-2xl border-border/70 bg-card p-1.5 shadow-xl"
+          align="end"
+        >
+          <Command className="bg-transparent" defaultValue={selectedKey}>
             <CommandList>
-              <CommandGroup>{itemsList}</CommandGroup>
+              <CommandGroup className="p-0">{itemsList}</CommandGroup>
             </CommandList>
           </Command>
         </PopoverContent>
@@ -79,17 +95,12 @@ export function ComboBoxResponsive(props: {
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <Button variant="outline" role="combobox" aria-expanded={open}>
-          {items[selectedKey]}
-          <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <div className="mt-4 border-t p-3">
-          <Command>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent className="rounded-t-3xl border-border/70 bg-card">
+        <div className="border-t border-border/70 p-2">
+          <Command className="bg-transparent" defaultValue={selectedKey}>
             <CommandList>
-              <CommandGroup>{itemsList}</CommandGroup>
+              <CommandGroup className="p-0">{itemsList}</CommandGroup>
             </CommandList>
           </Command>
         </div>

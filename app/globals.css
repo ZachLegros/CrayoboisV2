@@ -1,19 +1,44 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
 /* Laptops: leave room for the list under the sticky bench */
 @custom-variant short (@media (height < 52rem));
 
 /* Page width and side margins. Sections that go edge to edge do not use it. */
 @utility shell {
   width: 100%;
-  max-width: 84rem;
+  max-width: 86rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (width >= 1024px) {
     padding-inline: 2.5rem;
   }
+}
+
+/* Fine paper grain, laid over a colour or photo with low opacity */
+@utility texture-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Small label above a title */
+@utility kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ring);
+}
+
+/* Soft raised panel on the paper ground */
+@utility panel {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.7) inset,
+    0 18px 40px -28px rgb(56 36 16 / 0.35);
 }
 
 @theme {
@@ -65,14 +90,32 @@
 
   --color-skeleton: var(--skeleton);
 
+  /* Brand tones taken from the shop: dark walnut, cedar shavings, raw linen */
+  --color-walnut: var(--walnut);
+  --color-walnut-foreground: var(--walnut-foreground);
+  --color-cedar: var(--cedar);
+  --color-amber: var(--amber);
+  --color-cream: var(--cream);
+  --color-parchment: var(--parchment);
+  --color-moss: var(--moss);
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-spin-slow: spin 32s linear infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-pulse-soft: pulse-soft 3.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 
-  --grid-template-columns-admin-panel: 200px auto;
+  --grid-template-columns-admin-panel: 216px auto;
 
   --font-sans:
     var(--font-hanken), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
@@ -95,16 +138,72 @@
       height: 0;
     }
   }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   *,
   ::after,
@@ -116,93 +215,66 @@
 }
 
 /*
-  The woods bring the color, so everything around them stays quiet: the grey-green
-  enamel of old lathes, and the slate and orange of the logo.
+  One warm ground, like a workbench under a north window. The woods bring the
+  colour; walnut ink, raw linen paper and cedar accent hold everything together.
 */
 @layer base {
   :root {
-    --background: #dde4df;
-    --foreground: #1d2b31;
+    --background: #f3ede2;
+    --foreground: #231c16;
 
-    --card: #ecf1ed;
-    --card-foreground: #1d2b31;
+    --card: #fbf7ef;
+    --card-foreground: #231c16;
 
-    --popover: #f4f7f5;
-    --popover-foreground: #1d2b31;
+    --popover: #fcf9f3;
+    --popover-foreground: #231c16;
 
-    --primary: #1d2b31;
-    --primary-foreground: #f1f5f2;
+    --primary: #2a2019;
+    --primary-foreground: #fbf6ec;
 
-    --primary-faded: #f3d9b4;
+    --primary-faded: #f6dcc0;
     --primary-faded-foreground: #6b2c05;
 
-    --secondary: #cdd7d1;
-    --secondary-foreground: #1d2b31;
+    --secondary: #e8dece;
+    --secondary-foreground: #2a2019;
 
-    --muted: #cdd7d1;
-    --muted-foreground: #4b5d62;
+    --muted: #ece3d6;
+    --muted-foreground: #695a4d;
 
     /* Selection, focus and links */
-    --accent: #cdd7d1;
-    --accent-foreground: #1d2b31;
-    --ring: #b54a08;
+    --accent: #e8dece;
+    --accent-foreground: #2a2019;
+    --ring: #a8450a;
 
     --destructive: #a82a1c;
     --destructive-foreground: #ffffff;
 
-    --destructive-faded: #f2d5cf;
+    --destructive-faded: #f6dcd6;
     --destructive-faded-foreground: #8a2115;
 
-    --success: #256b4a;
+    --success: #246b4b;
 
-    --border: #b9c6bf;
-    --input: #93a49c;
+    --border: #dcd0be;
+    --input: #b3a28c;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
-    --skeleton: #1d2b31;
+    --skeleton: #231c16;
+
+    --walnut: #221a14;
+    --walnut-foreground: #f6efe3;
+    --cedar: #a8450a;
+    --amber: #d98b3a;
+    --cream: #fbf7ef;
+    --parchment: #f3ede2;
+    --moss: #2f4a3e;
+
     color-scheme: light;
   }
 
-  .dark {
-    --background: #1a262b;
-    --foreground: #e3eae6;
-
-    --card: #223138;
-    --card-foreground: #e3eae6;
-
-    --popover: #283a41;
-    --popover-foreground: #e3eae6;
-
-    --primary: #e3eae6;
-    --primary-foreground: #1a262b;
-
-    --primary-faded: #573009;
-    --primary-faded-foreground: #f8d9ad;
-
-    --secondary: #2f434b;
-    --secondary-foreground: #e3eae6;
-
-    --muted: #2f434b;
-    --muted-foreground: #a5b6b5;
-
-    --accent: #2f434b;
-    --accent-foreground: #e3eae6;
-    --ring: #eb9a3c;
-
-    --destructive: #c4402f;
-    --destructive-foreground: #ffffff;
-
-    --destructive-faded: #4d211b;
-    --destructive-faded-foreground: #f6c9c1;
-
-    --success: #7cc7a0;
-
-    --border: #35484f;
-    --input: #5b7077;
-
-    --skeleton: #e3eae6;
-    color-scheme: dark;
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -210,6 +282,22 @@
   * {
     @apply border-border;
     scrollbar-color: var(--input) transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(
+        120% 70% at 12% 0%,
+        color-mix(in oklab, var(--amber) 14%, transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        90% 60% at 100% 18%,
+        color-mix(in oklab, var(--moss) 10%, transparent) 0%,
+        transparent 55%
+      );
+    background-attachment: fixed;
   }
 
   h1,
@@ -260,6 +348,45 @@
     transform-origin: 0 0;
     transform: translateX(100cqw) rotate(90deg);
   }
+
+  /* Scroll reveal, driven by components/motion/Reveal.tsx */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 1.6rem));
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Shimmering placeholder used on skeletons */
+  .shimmer {
+    background-image: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 80%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.2s linear infinite;
+  }
+
+  /* Underline that grows from the left on hover */
+  .link-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .link-grow:hover,
+  .link-grow:focus-visible {
+    background-size: 100% 1.5px;
+  }
 }
 
 /*
@@ -278,6 +405,9 @@
 
 /* biome-ignore-start lint/complexity/noImportantStyles: must win over every animation */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   ::before,
   ::after {
@@ -286,6 +416,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: must win over every animation */

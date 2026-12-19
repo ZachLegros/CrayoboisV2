@@ -4,10 +4,19 @@ import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe
 import { loadStripe } from "@stripe/stripe-js";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
+import {
+  LuArrowLeft,
+  LuCircleAlert,
+  LuCircleCheckBig,
+  LuLifeBuoy,
+  LuLockKeyhole,
+} from "react-icons/lu";
+import { LatheRings } from "@/components/LatheRings";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/use-toast";
 import { Link, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { useCartStore } from "../cart/store";
 
 const stripePromise = loadStripe(
@@ -114,64 +123,149 @@ export default function Checkout(props: { sessionId?: string }) {
 
   if (success)
     return (
-      <Message title={t("thankYou")} text={t("confirmationEmail")}>
-        <Button size="lg" asChild>
+      <Message
+        tone="success"
+        kicker={t("thankYouKicker")}
+        title={t("thankYou")}
+        text={t("confirmationEmail")}
+        icon={<LuCircleCheckBig className="size-9" strokeWidth={1.8} />}
+      >
+        <Button variant="cedar" size="lg" className="gap-2" asChild>
           <Link href="/">{t("keepBrowsing")}</Link>
         </Button>
+        <Link
+          href="/contact"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-ring underline decoration-ring/40 decoration-2 underline-offset-4 hover:decoration-ring"
+        >
+          <LuLifeBuoy className="size-4" />
+          {t("successHelp")}
+        </Link>
       </Message>
     );
 
   if (error)
     return (
       <Message
+        tone="error"
+        kicker={t("errorKicker")}
         title={t("error")}
         text={t.rich("errorMessage", {
           contactLink: (chunks) => (
             <Link
               href="/contact"
-              className="underline decoration-ring decoration-2 underline-offset-4"
+              className="font-semibold text-ring underline decoration-ring decoration-2 underline-offset-4 hover:text-ring/80"
             >
               {chunks}
             </Link>
           ),
         })}
+        icon={<LuCircleAlert className="size-9" strokeWidth={1.8} />}
       >
-        <Button size="lg" asChild>
-          <Link href="/cart">{t("backToCart")}</Link>
+        <Button variant="cedar" size="lg" className="gap-2" asChild>
+          <Link href="/cart">
+            <LuArrowLeft className="size-4" />
+            {t("backToCart")}
+          </Link>
         </Button>
       </Message>
     );
 
   if (sessionId || !clientSecret)
     return (
-      <div className="shell flex flex-auto flex-col items-center justify-center gap-5 py-20">
-        <Spinner className="size-10" />
-        {!sessionId && <p className="text-lg">{t("creatingSession")}</p>}
+      <div className="shell flex flex-auto flex-col items-center justify-center py-16 lg:py-24">
+        <div
+          role="status"
+          aria-live="polite"
+          className="panel relative isolate flex w-full max-w-md flex-col items-center overflow-hidden rounded-[2rem] px-8 py-14 text-center"
+        >
+          <div className="texture-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.07] mix-blend-multiply" />
+          <LatheRings className="absolute top-1/2 left-1/2 -z-10 size-96 -translate-x-1/2 -translate-y-1/2 text-amber/30" />
+          <div className="flex size-16 items-center justify-center rounded-full border border-ring/25 bg-cream text-ring">
+            <Spinner className="size-7" />
+          </div>
+          <p className="kicker mt-6">{t("kicker")}</p>
+          <p className="mt-2 font-display text-2xl leading-snug font-medium">
+            {sessionId ? t("verifying") : t("creatingSession")}
+          </p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            {t("loadingNote")}
+          </p>
+        </div>
       </div>
     );
 
   return (
-    <div className="shell py-8">
-      <h1 className="sr-only">{t("title")}</h1>
-      {/* Stripe's form is always light */}
-      <div id="checkout" className="overflow-hidden rounded-2xl bg-white p-3">
-        <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-          <EmbeddedCheckout />
-        </EmbeddedCheckoutProvider>
+    <div className="shell py-10 lg:py-14">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p className="kicker">{t("kicker")}</p>
+          <h1 className="font-display text-3xl font-medium tracking-[-0.02em] lg:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <LuLockKeyhole className="size-4 text-ring" />
+            {t("securedBy")}
+          </p>
+        </div>
+        <div className="panel mt-8 rounded-3xl p-3 sm:p-5 lg:p-6">
+          {/* Stripe's form is always light */}
+          <div
+            id="checkout"
+            className="min-h-[30rem] overflow-hidden rounded-2xl border border-border/60 bg-white p-2 sm:p-3"
+          >
+            <EmbeddedCheckoutProvider
+              stripe={stripePromise}
+              options={{ clientSecret }}
+            >
+              <EmbeddedCheckout />
+            </EmbeddedCheckoutProvider>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function Message(props: { title: string; text: ReactNode; children: ReactNode }) {
-  const { title, text, children } = props;
+function Message(props: {
+  kicker: string;
+  title: string;
+  text: ReactNode;
+  icon: ReactNode;
+  tone: "success" | "error";
+  children: ReactNode;
+}) {
+  const { kicker, title, text, icon, tone, children } = props;
   return (
-    <div className="shell py-12 lg:py-20">
-      <h1 className="max-w-3xl font-display text-4xl font-medium lg:text-5xl">
-        {title}
-      </h1>
-      <p className="mt-4 max-w-prose text-lg">{text}</p>
-      <div className="mt-8">{children}</div>
+    <div className="shell flex flex-auto items-center justify-center py-14 lg:py-24">
+      <div className="panel relative isolate flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12 sm:py-16">
+        <div className="texture-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.07] mix-blend-multiply" />
+        <LatheRings
+          className={cn(
+            "absolute top-1/2 left-1/2 -z-10 size-[30rem] -translate-x-1/2 -translate-y-1/2",
+            tone === "success" ? "text-amber/35" : "text-destructive/15",
+          )}
+        />
+        <div
+          className={cn(
+            "flex size-20 items-center justify-center rounded-full border shadow-[0_18px_36px_-24px_rgb(56_36_16/0.6)]",
+            tone === "success"
+              ? "border-moss/25 bg-moss text-white"
+              : "border-destructive/25 bg-destructive-faded text-destructive-faded-foreground",
+          )}
+        >
+          {icon}
+        </div>
+        <p className="kicker mt-7">{kicker}</p>
+        <h1 className="mt-3 max-w-lg font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.025em]">
+          {title}
+        </h1>
+        <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
+          {text}
+        </p>
+        <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

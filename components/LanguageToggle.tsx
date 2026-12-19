@@ -22,6 +22,7 @@ export function LanguageToggle(props: { className?: string }) {
   return (
     <Button
       variant="ghost"
+      size="sm"
       className={props.className}
       disabled={isPending}
       lang={other}
@@ -32,7 +33,10 @@ export function LanguageToggle(props: { className?: string }) {
         )
       }
     >
-      {languageNames[other]}
+      <span className="font-semibold tracking-wide uppercase">
+        {other === "en" ? "EN" : "FR"}
+      </span>
+      <span className="sr-only">{languageNames[other]}</span>
     </Button>
   );
 }

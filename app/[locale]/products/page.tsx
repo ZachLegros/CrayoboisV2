@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { getTranslations } from "next-intl/server";
+import { LuPenTool } from "react-icons/lu";
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import prisma from "@/lib/prisma";
@@ -19,12 +21,24 @@ export default async function ProductsPage() {
 
   if (products.length === 0)
     return (
-      <div className="shell py-20">
-        <h1 className="font-display text-4xl font-medium">{t("allSold")}</h1>
-        <p className="mt-4 text-lg">{t("allSoldHint")}</p>
-        <Button size="lg" className="mt-8" asChild>
-          <Link href="/custom-order">{t("orderCustom")}</Link>
-        </Button>
+      <div className="shell pt-6 pb-20 lg:pt-10 lg:pb-28">
+        <PageHeader
+          kicker={t("kicker")}
+          title={t("allSold")}
+          intro={t("allSoldHint")}
+        >
+          <Button
+            size="lg"
+            variant="cedar"
+            className="mt-2 gap-2 self-start"
+            asChild
+          >
+            <Link href="/custom-order">
+              <LuPenTool aria-hidden className="size-[18px]" />
+              {t("orderCustom")}
+            </Link>
+          </Button>
+        </PageHeader>
       </div>
     );
 
